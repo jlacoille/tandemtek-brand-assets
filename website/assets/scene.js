@@ -45,12 +45,14 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
+  var STR = 4, AZH = 0, LOWEL = 0.27, ZD = 6, ZF = 80, ZY = 1.2, Z0 = 41.6, Z1 = 44.2, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
     [31.5, 0.62, 8.5], [41, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [45, 0.40, 3.6 + TAU],                   // round to the mark's heading, looking down on the word
+    [44.2, LOWEL, 3.6 + TAU - AZH],          // down low at the end of the word, looking along it
+    [45.3, LOWEL, 3.6 + TAU - AZH],          // so the near letters loom and the far ones run off small
     [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
   function view(t) {
@@ -202,11 +204,11 @@
 
   // place each dot on its line of sight from the mark's vantage point, at a random depth
   var cam0 = new T.PerspectiveCamera(30, 1, 0.1, 100);
-  function aim(cam, el, az, dd) { dd = dd || D; cam.position.set(Math.cos(el) * Math.sin(az) * dd, Math.sin(el) * dd, Math.cos(el) * Math.cos(az) * dd); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); }
+  function aim(cam, el, az, dd, ty) { dd = dd || D; ty = ty || 0; cam.position.set(Math.cos(el) * Math.sin(az) * dd, ty + Math.sin(el) * dd, Math.cos(el) * Math.cos(az) * dd); cam.lookAt(0, ty, 0); cam.updateMatrixWorld(); }
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
   // the floor the sand lands on, and the flat face of the mark it tips up into
-  var SAND0 = 38.8, FLOOR = -1.75, GRAV = 13.0, FLIP0 = 45.3, FLIP1 = 48.8;
+  var SAND0 = 39.6, FLOOR = -1.75, GRAV = 26.0, HOVER = 0.8, FLIP0 = 45.3, FLIP1 = 48.8;
   var HW = D * Math.tan(15 * Math.PI / 180);              // half the view's height at the centre
   var cR = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 0);
   var cU = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 1);
@@ -250,7 +252,7 @@
   // the floor tips up the word tightens and the halo pulls into the circle; by the end every
   // grain sits exactly on a base dot, so handing back to the base dots at the loop is invisible.
   var KP = threads[0].K, NG = ND + NT * KP, RC = RING * LOGO_SCALE * HW;
-  var gbo = new Float32Array(NG), gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
+  var asg = new Uint32Array(NG), asgLoop = -1, gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
   // only the word "tandemtek" lands; INDUSTRIES (below it in the mark) and the circle
   // are made of grains that land inside the word and pull out of it as the floor tips up
   var WCUT = -0.11 * LOGO_SCALE * HW, word = [];
@@ -258,14 +260,15 @@
   // the word lands loose: most grains near their letter, a good share blown well wide
   // (a little less spread up-and-down, since the floor is seen at a slant)
   // the word lands at twice the mark's size (centred on the word, not the mark), so its letters are big and thick
-  var WBIG = 2, WMID = 0; for (w = 0; w < word.length; w++) WMID += ab[word[w] * 2 + 1] / word.length;
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.3 ? 0.9 : 0.16) * k; }
+  var WBIG = 2, WMID = 0;   // STR: stretched front-to-back, like a word painted on a road, so it reads from the low camera
+  for (w = 0; w < word.length; w++) WMID += ab[word[w] * 2 + 1] / word.length;
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.3 ? 0.5 : 0.16) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
-    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8); gbo[g] = rnd(0.12, 0.38);
+    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
-    gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7) - ab[tg * 2 + 1];
+    gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = STR * (WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7)) - ab[tg * 2 + 1];
   }
   var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
   var ggeo = new T.BufferGeometry();
@@ -312,6 +315,29 @@
   // the floor tips up to face the mark's vantage point while the word tightens and the
   // circle gathers. Worked out in the room's fixed frame (the floor doesn't turn with the
   // knot), then turned into the knot's slowly rotating frame to draw.
+  // each loop, as the knot lets go, pair every grain with a spot in the word so that the
+  // grain on the left gets a spot on the left, the near one a near spot, and so on: then no
+  // grain has to cross the others, and it only eases a short way out before dropping
+  var aIdx = new Uint32Array(NG), bIdx = new Uint32Array(NG), ka = new Float32Array(NG), kb = new Float32Array(NG), sa = new Float32Array(NG), sb = new Float32Array(NG);
+  function assign(t, rot) {
+    for (var g = 0; g < NG; g++) {
+      along(threads[gth[g]], gs[g], tmp3, 0);
+      var r1 = rot + 0.04 * (grel[g] - t), c1 = Math.cos(r1), s1 = Math.sin(r1);
+      var x = tmp3[0] * c1 + tmp3[2] * s1, z = -tmp3[0] * s1 + tmp3[2] * c1;
+      ka[g] = x * fX.x + z * fX.z; kb[g] = x * fY.x + z * fY.z;
+      var t2 = gt[g] * 2; sa[g] = ab[t2] + gland[g * 2]; sb[g] = ab[t2 + 1] + gland[g * 2 + 1];
+      aIdx[g] = g; bIdx[g] = g;
+    }
+    aIdx.sort(function (p, q) { return ka[p] - ka[q]; });
+    bIdx.sort(function (p, q) { return sa[p] - sa[q]; });
+    var C = 90, per = Math.ceil(NG / C);
+    for (var c0 = 0; c0 < NG; c0 += per) {
+      var e = Math.min(NG, c0 + per);
+      var A = aIdx.subarray(c0, e).sort(function (p, q) { return kb[p] - kb[q]; });
+      var B = bIdx.subarray(c0, e).sort(function (p, q) { return sb[p] - sb[q]; });
+      for (var i = 0; i < A.length; i++) asg[A[i]] = B[i];
+    }
+  }
   function sand(t, rot) {
     var f = ease((t - FLIP0) / (FLIP1 - FLIP0));
     qNow.copy(qFloor).slerp(qFace, f);
@@ -321,32 +347,25 @@
     // they are back to full strength by the time they sit exactly on the mark
     grains.material.opacity = lerp(1, 0.38, ramp(t, SAND0, SAND0 + 2)) + 0.62 * ramp(t, FLIP0 + 0.5, FLIP1);
     for (var g = 0; g < NG; g++) {
-      var o = g * 3, o2 = g * 2, tg = gt[g], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
+      var sl = asg[g], o = g * 3, o2 = sl * 2, tg = gt[sl], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
       if (flip) {
-        m = ease((t - FLIP0 - gflag[g]) / (FLIP1 - FLIP0 - 0.8));
+        m = ease((t - FLIP0 - gflag[sl]) / (FLIP1 - FLIP0 - 0.8));
         var a = ab[t2] + gland[o2] * (1 - m), b = ab[t2 + 1] + gland[o2 + 1] * (1 - m);
         x = pX.x * a + pY.x * b; y = oy + pX.y * a + pY.y * b; z = pX.z * a + pY.z * b;
       } else {
         var la = ab[t2] + gland[o2], lb = ab[t2 + 1] + gland[o2 + 1];
         var fx = fX.x * la + fY.x * lb, fz = fX.z * la + fY.z * lb;
-        if (tau > 2.2) { x = fx; y = FLOOR; z = fz; }
+        if (tau > 1) { x = fx; y = FLOOR; z = fz; }
         else {
-          // where this grain was on the knot when it let go, in the room's frame
           along(threads[gth[g]], gs[g], tmp3, 0);
-          var r0 = rot - 0.04 * Math.max(0, tau), c0 = Math.cos(r0), s0 = Math.sin(r0);
-          var x0 = tmp3[0] * c0 + tmp3[2] * s0, y0 = tmp3[1], z0 = -tmp3[0] * s0 + tmp3[2] * c0;
-          var tl = Math.sqrt(Math.max(0.0001, 2 * (y0 - FLOOR) / GRAV));
-          if (tau <= 0) { x = x0; y = y0; z = z0; }
-          // it drifts out over its spot while barely falling, then drops straight down onto it
-          else if (tau < tl) { var k = Math.min(1, tau / (0.4 * tl)); k = 1 - (1 - k) * (1 - k); x = lerp(x0, fx, k); y = y0 - 0.5 * GRAV * tau * tau; z = lerp(z0, fz, k); }
-          else {
-            // lands with a little bounce: each grain has its own springiness and hops twice
-            var tb = tau - tl, vb = GRAV * tl * gbo[g]; x = fx; z = fz; y = FLOOR;
-            for (var hop = 0; hop < 2 && vb > 0.01; hop++) {
-              var th2 = 2 * vb / GRAV;
-              if (tb < th2) { y = FLOOR + vb * tb - 0.5 * GRAV * tb * tb; break; }
-              tb -= th2; vb *= gbo[g];
-            }
+          var y0 = tmp3[1];
+          if (tau < 0) {
+            // still hanging: where it is on the turning knot, easing out over its own spot
+            var x0 = tmp3[0] * cr + tmp3[2] * sr, z0 = -tmp3[0] * sr + tmp3[2] * cr, k = sm((tau + HOVER) / HOVER);
+            x = lerp(x0, fx, k); y = y0; z = lerp(z0, fz, k);
+          } else {
+            // then it simply drops, straight down, and stays where it lands
+            x = fx; z = fz; y = Math.max(FLOOR, y0 - 0.5 * GRAV * tau * tau);
           }
         }
       }
@@ -365,9 +384,12 @@
     var el = Math.max(0.05, Math.min(1.53, vw[0] + cy)), az = vw[1] + cx;
     // while the big word lies on the floor the camera moves in close with a wide lens, so the
     // near letters loom and the far ones shrink away; it eases back out as the mark forms
-    var zm = ramp(t, 39.6, 41.6) - ramp(t, 45.6, 48.2);
-    aim(camera, el, az, D - 6 * zm); world.updateMatrixWorld();
-    var fv = 30 + 44 * zm;
+    // first the view widens and tilts down so the whole fall is in shot; once the sand has
+    // landed the camera moves in close and low with a wide lens, so the near letters loom and
+    // the far ones shrink away; it all eases back as the floor tips up into the mark
+    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 38.8, 40.4) - back, zB = ramp(t, Z0, Z1) - back;
+    aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
+    var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
     var W = box.clientWidth, touching = touch.on || touch.fade > 0.01;
     if (touching) {
@@ -378,13 +400,13 @@
     }
     var reach = Math.max(70, W * 0.16), power = touch.on ? 1 : touch.fade;
     touch.fade *= 0.9;
-    var sandOn = t >= SAND0 - 0.8;
+    var sandOn = t >= SAND0 - 1.6;
     var solid = F >= 0.999, filling = F > 0 && !solid && !sandOn;
     // handover: the line fades in underneath once the dots are dense, and the dots fade
     // out only at the very end, so there is never a frame where one swaps for the other
     var xF = Math.log(F * 511 + 1) / Math.LN2 / 9;   // back to time: 0 at the first dot, 1 when full
     var lineA = sm((xF - 0.68) / 0.32), dotA = 1 - sm((xF - 0.9) / 0.1);
-    if (sandOn) lineA = 1 - sm((t - (SAND0 - 0.8)) / 0.7);   // the grains sit on the thread, the thread fades off them
+    if (sandOn) lineA = 1 - sm((t - (SAND0 - 1.6)) / 0.7);   // the grains sit on the thread, the thread fades off them
     var showLine = lineA > 0.001;
     dots.material.opacity = dotA;
 
@@ -413,7 +435,7 @@
     }
 
     grains.visible = sandOn;
-    if (sandOn) sand(t, rot);
+    if (sandOn) { var lp = Math.floor(T0 / LOOP); if (lp !== asgLoop) { asgLoop = lp; assign(t, rot); } sand(t, rot); }
     dots.visible = !solid && !sandOn;
     if (dots.visible) {
       var cr = Math.cos(rot), sr = Math.sin(rot), Wd = wander(t);
@@ -444,5 +466,5 @@
   function loop(now) { if (visible && !document.hidden) draw((now - t0) / 1000); requestAnimationFrame(loop); }
   if (still) draw(STILL); else requestAnimationFrame(loop);
   box.classList.add('live');
-  window.__ttScene = { draw: draw, LOOP: LOOP, dots: dpos };
+  window.__ttScene = { draw: draw, LOOP: LOOP, dots: dpos, grains: grains, camera: camera };
 })();
