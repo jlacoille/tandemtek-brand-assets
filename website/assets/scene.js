@@ -45,14 +45,14 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 4, AZH = 0, LOWEL = 0.27, ZD = 6, ZF = 80, ZY = 1.2, Z0 = 41.6, Z1 = 44.2, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 41.6, Z1 = 44.2, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
     [31.5, 0.62, 8.5], [41, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [44.2, LOWEL, 3.6 + TAU - AZH],          // down low at the end of the word, looking along it
-    [45.3, LOWEL, 3.6 + TAU - AZH],          // so the near letters loom and the far ones run off small
+    [44.2, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
+    [45.3, LOWEL, 3.6 + TAU - AZH],
     [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
   function view(t) {
@@ -262,11 +262,18 @@
   // the word lands at twice the mark's size (centred on the word, not the mark), so its letters are big and thick
   var WBIG = 2, WMID = 0;   // STR: stretched front-to-back, like a word painted on a road, so it reads from the low camera
   for (w = 0; w < word.length; w++) WMID += ab[word[w] * 2 + 1] / word.length;
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.3 ? 0.5 : 0.16) * k; }
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.4 ? 1.0 : 0.22) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
     grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
+    if (g >= ND) {
+      // the extra grains (the ones that made the knot look solid) land exactly on top of one
+      // of the main grains and follow it from then on: sand piling up, so the ground shows
+      // separate dots rather than a solid mass, and nothing vanishes
+      var tw = gt[g]; gland[g * 2] = gland[tw * 2]; gland[g * 2 + 1] = gland[tw * 2 + 1]; gflag[g] = gflag[tw];
+      continue;
+    }
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
     gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = STR * (WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7)) - ab[tg * 2 + 1];
   }
@@ -361,7 +368,7 @@
     var oy = lerp(FLOOR, 0, f), cr = Math.cos(rot), sr = Math.sin(rot), flip = t > FLIP0;
     // grains are lighter while loose on the floor, so the piled-up word reads as sand, not ink;
     // they are back to full strength by the time they sit exactly on the mark
-    grains.material.opacity = lerp(1, 0.38, ramp(t, SAND0, SAND0 + 2)) + 0.62 * ramp(t, FLIP0 + 0.5, FLIP1);
+    grains.material.opacity = 1;   // full strength: a faded dot reads as grey
     for (var g = 0; g < NG; g++) {
       var sl = asg[g], o = g * 3, o2 = sl * 2, tg = gt[sl], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
       if (flip) {
@@ -387,7 +394,10 @@
       }
       gpos[o] = x * cr - z * sr; gpos[o + 1] = y; gpos[o + 2] = x * sr + z * cr;
       var tc = threads[gth[g]].col, l3 = tg * 3;
-      gcol[o] = lerp(tc.r, lcol[l3], m); gcol[o + 1] = lerp(tc.g, lcol[l3 + 1], m); gcol[o + 2] = lerp(tc.b, lcol[l3 + 2], m);
+      // grey while on the knot; as it falls it takes its colour in the mark (ink, or blue for
+      // "tek"), so nothing on the ground is grey
+      var cw = flip || tau > 0.45 ? 1 : tau <= 0 ? 0 : sm(tau / 0.45);
+      gcol[o] = lerp(tc.r, lcol[l3], cw); gcol[o + 1] = lerp(tc.g, lcol[l3 + 1], cw); gcol[o + 2] = lerp(tc.b, lcol[l3 + 2], cw);
     }
     ggeo.attributes.position.needsUpdate = true; ggeo.attributes.color.needsUpdate = true;
   }
