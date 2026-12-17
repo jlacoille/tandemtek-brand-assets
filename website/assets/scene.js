@@ -50,7 +50,7 @@
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
     [31.5, 0.62, 8.5], [41, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [45, 0.62, 3.6 + TAU],                   // round to the mark's heading, looking down on the word
+    [45, 0.40, 3.6 + TAU],                   // round to the mark's heading, looking down on the word
     [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
   function view(t) {
@@ -202,11 +202,11 @@
 
   // place each dot on its line of sight from the mark's vantage point, at a random depth
   var cam0 = new T.PerspectiveCamera(30, 1, 0.1, 100);
-  function aim(cam, el, az) { cam.position.set(Math.cos(el) * Math.sin(az) * D, Math.sin(el) * D, Math.cos(el) * Math.cos(az) * D); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); }
+  function aim(cam, el, az, dd) { dd = dd || D; cam.position.set(Math.cos(el) * Math.sin(az) * dd, Math.sin(el) * dd, Math.cos(el) * Math.cos(az) * dd); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); }
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
   // the floor the sand lands on, and the flat face of the mark it tips up into
-  var SAND0 = 38.8, FLOOR = -1.75, GRAV = 5.0, FLIP0 = 45.3, FLIP1 = 48.8;
+  var SAND0 = 38.8, FLOOR = -1.75, GRAV = 13.0, FLIP0 = 45.3, FLIP1 = 48.8;
   var HW = D * Math.tan(15 * Math.PI / 180);              // half the view's height at the centre
   var cR = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 0);
   var cU = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 1);
@@ -250,7 +250,7 @@
   // the floor tips up the word tightens and the halo pulls into the circle; by the end every
   // grain sits exactly on a base dot, so handing back to the base dots at the loop is invisible.
   var KP = threads[0].K, NG = ND + NT * KP, RC = RING * LOGO_SCALE * HW;
-  var gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
+  var gbo = new Float32Array(NG), gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
   // only the word "tandemtek" lands; INDUSTRIES (below it in the mark) and the circle
   // are made of grains that land inside the word and pull out of it as the floor tips up
   var WCUT = -0.11 * LOGO_SCALE * HW, word = [];
@@ -263,7 +263,7 @@
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
-    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
+    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8); gbo[g] = rnd(0.12, 0.38);
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
     gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7) - ab[tg * 2 + 1];
   }
@@ -329,7 +329,7 @@
       } else {
         var la = ab[t2] + gland[o2], lb = ab[t2 + 1] + gland[o2 + 1];
         var fx = fX.x * la + fY.x * lb, fz = fX.z * la + fY.z * lb;
-        if (tau > 0 && tau > 1.3) { x = fx; y = FLOOR; z = fz; }
+        if (tau > 2.2) { x = fx; y = FLOOR; z = fz; }
         else {
           // where this grain was on the knot when it let go, in the room's frame
           along(threads[gth[g]], gs[g], tmp3, 0);
@@ -339,7 +339,15 @@
           if (tau <= 0) { x = x0; y = y0; z = z0; }
           // it drifts out over its spot while barely falling, then drops straight down onto it
           else if (tau < tl) { var k = Math.min(1, tau / (0.4 * tl)); k = 1 - (1 - k) * (1 - k); x = lerp(x0, fx, k); y = y0 - 0.5 * GRAV * tau * tau; z = lerp(z0, fz, k); }
-          else { x = fx; y = FLOOR; z = fz; }
+          else {
+            // lands with a little bounce: each grain has its own springiness and hops twice
+            var tb = tau - tl, vb = GRAV * tl * gbo[g]; x = fx; z = fz; y = FLOOR;
+            for (var hop = 0; hop < 2 && vb > 0.01; hop++) {
+              var th2 = 2 * vb / GRAV;
+              if (tb < th2) { y = FLOOR + vb * tb - 0.5 * GRAV * tb * tb; break; }
+              tb -= th2; vb *= gbo[g];
+            }
+          }
         }
       }
       gpos[o] = x * cr - z * sr; gpos[o + 1] = y; gpos[o + 2] = x * sr + z * cr;
@@ -355,9 +363,11 @@
     var rot = T0 * 0.04; world.rotation.y = rot;
     cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
     var el = Math.max(0.05, Math.min(1.53, vw[0] + cy)), az = vw[1] + cx;
-    aim(camera, el, az); world.updateMatrixWorld();
-    // widen the view while the big word lies on the floor, and close back in as the mark forms
-    var fv = 30 + 14 * (ramp(t, 39.6, 41.6) - ramp(t, 45.6, 48.2));
+    // while the big word lies on the floor the camera moves in close with a wide lens, so the
+    // near letters loom and the far ones shrink away; it eases back out as the mark forms
+    var zm = ramp(t, 39.6, 41.6) - ramp(t, 45.6, 48.2);
+    aim(camera, el, az, D - 6 * zm); world.updateMatrixWorld();
+    var fv = 30 + 44 * zm;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
     var W = box.clientWidth, touching = touch.on || touch.fade > 0.01;
     if (touching) {
