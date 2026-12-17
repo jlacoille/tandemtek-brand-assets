@@ -257,7 +257,7 @@
   for (var w = 0; w < ND; w++) if (!dcirc[w] && ab[w * 2 + 1] > WCUT) word.push(w);
   // the word lands loose: most grains near their letter, a good share blown well wide
   // (a little less spread up-and-down, since the floor is seen at a slant)
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.25 ? 0.55 : 0.09) * k; }
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.5 ? 0.95 : 0.09) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
@@ -317,7 +317,7 @@
     var oy = lerp(FLOOR, 0, f), cr = Math.cos(rot), sr = Math.sin(rot), flip = t > FLIP0;
     // grains are lighter while loose on the floor, so the piled-up word reads as sand, not ink;
     // they are back to full strength by the time they sit exactly on the mark
-    grains.material.opacity = lerp(1, 0.45, ramp(t, SAND0, SAND0 + 2)) + 0.55 * ramp(t, FLIP0 + 0.5, FLIP1);
+    grains.material.opacity = lerp(1, 0.38, ramp(t, SAND0, SAND0 + 2)) + 0.62 * ramp(t, FLIP0 + 0.5, FLIP1);
     for (var g = 0; g < NG; g++) {
       var o = g * 3, o2 = g * 2, tg = gt[g], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
       if (flip) {
