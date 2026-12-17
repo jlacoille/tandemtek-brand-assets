@@ -56,6 +56,39 @@
     return [VIEW[0][1], VIEW[0][2]];
   }
 
+
+  // ---- third form, chosen per page: data-third="cloth" | "knot" | "hourglass"
+  var THIRD = box.getAttribute('data-third') || 'hourglass';
+  // woven cloth: 8 threads run one way and 7 the other, each making two passes with a
+  // small U-turn at the edge. Where two cross, one goes over and the other under, and
+  // the whole square rolls in a gentle wave.
+  function cloth(i, j) {
+    var SP = 0.27, A = 0.011, warp = i < 8, n = warp ? 16 : 14, base = warp ? 2 * i : 2 * (i - 8);
+    var h = (n - 1) * SP / 2, span = warp ? 13 * SP / 2 + 0.25 : 15 * SP / 2 + 0.25;
+    var P1 = 110, TURN = 20, along, line, x, z, y;
+    if (j < P1) { line = base; along = lerp(-span, span, j / (P1 - 1)); }
+    else if (j < P1 + TURN) {
+      var k = (j - P1 + 1) / (TURN + 1), ang = Math.PI * k, mid = -h + (base + 0.5) * SP;
+      var a1 = span + Math.sin(ang) * SP / 2, c1 = mid - Math.cos(ang) * SP / 2;
+      if (warp) { x = a1; z = c1; } else { z = a1; x = c1; }
+      return [x, 0.3 * Math.sin(0.8 * x + 0.55 * z), z];
+    } else { line = base + 1; along = lerp(span, -span, (j - P1 - TURN) / (240 - P1 - TURN - 1)); }
+    var cross = -h + line * SP, sgn = line % 2 ? -1 : 1;
+    if (warp) { x = along; z = cross; y = A * sgn * Math.cos(Math.PI * (x + 13 * SP / 2) / SP); }
+    else { z = along; x = (line - 6.5) * SP; y = -A * sgn * Math.cos(Math.PI * (z + 15 * SP / 2) / SP); }
+    return [x, y + 0.3 * Math.sin(0.8 * x + 0.55 * z), z];
+  }
+  // knot: all fifteen threads side by side as one flat ribbon, tied in a three-loop knot
+  function knot(i, j) {
+    var u = j / (NP - 1) * TAU, S = 0.58, e = 0.001;
+    function c(u) { return [Math.sin(u) + 2 * Math.sin(2 * u), Math.cos(u) - 2 * Math.cos(2 * u), -Math.sin(3 * u)]; }
+    var p = c(u), q = c(u + e), tx = q[0] - p[0], ty = q[1] - p[1], tz = q[2] - p[2];
+    var bx = ty * p[2] - tz * p[1], by = tz * p[0] - tx * p[2], bz = tx * p[1] - ty * p[0], bl = Math.hypot(bx, by, bz) || 1;
+    var w = (i - MID) * 0.052;
+    // stood on end so its three loops face the three-quarter view
+    return [p[0] * S + bx / bl * w, p[2] * S + bz / bl * w, p[1] * S + by / bl * w];
+  }
+
   // ---- ordered forms
   function orderFor(p, i, j) {
     var u = j / (NP - 1);
@@ -67,6 +100,8 @@
       var lat = lerp(-1.22, 1.22, i / (NT - 1)), a1 = u * TAU, r = Math.cos(lat) * R;
       return [Math.cos(a1) * r, Math.sin(lat) * R, Math.sin(a1) * r];
     }
+    if (THIRD === 'cloth') return cloth(i, j);
+    if (THIRD === 'knot') return knot(i, j);
     // string art: each thread zig-zags four straight chords between a top and a bottom
     // circle of nails, a quarter turn per chord, and ends where it started. Thirty nails
     // a circle, every chord different; together they make an hourglass of straight lines.
