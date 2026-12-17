@@ -257,7 +257,7 @@
   for (var w = 0; w < ND; w++) if (!dcirc[w] && ab[w * 2 + 1] > WCUT) word.push(w);
   // the word lands loose: most grains near their letter, a good share blown well wide
   // (a little less spread up-and-down, since the floor is seen at a slant)
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.5 ? 0.95 : 0.09) * k; }
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.5 ? 3.8 : 0.36) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
