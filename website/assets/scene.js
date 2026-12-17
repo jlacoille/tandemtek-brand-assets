@@ -43,7 +43,7 @@
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
-    [6.5, 1.52, 4.6], [14, 1.52, 4.6],       // above
+    [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [29, 0.10, 6.9],        // side
     [34, 0.62, 8.5], [44, 0.62, 8.5],        // three-quarters
     [51, 0.28, 3.6 + TAU]                    // back to the mark
@@ -159,6 +159,19 @@
     var col = i === MID ? 0x1B9BD1 : TCOL[i % 3];
     var order = [0, 1, 2].map(function (p) { var a = new Float32Array(NP * 3); for (var j = 0; j < NP; j++) a.set(orderFor(p, i, j), j * 3); return a; });
     var chaos = [0, 1, 2].map(function () { var f = tangle(), a = new Float32Array(NP * 3); for (var j = 0; j < NP; j++) a.set(f(j), j * 3); return a; });
+    // the first scribble is the rings themselves, bent and lifted by slow waves, so the
+    // circles warp into it instead of every point heading off somewhere unrelated
+    chaos[0] = (function (ring) {
+      var fq = [], ph = [], am = [0.85, 1.05, 0.85];
+      for (var k = 0; k < 6; k++) { fq.push(1 + Math.floor(rnd(0, k < 3 ? 3 : 4))); ph.push(rnd(0, TAU)); }
+      var a = new Float32Array(NP * 3);
+      for (var j = 0; j < NP; j++) {
+        var u = j / (NP - 1) * TAU;
+        for (var ax = 0; ax < 3; ax++)
+          a[j * 3 + ax] = ring[j * 3 + ax] * 0.66 + am[ax] * (0.75 * Math.sin(fq[ax] * u + ph[ax]) + 0.4 * Math.sin(fq[ax + 3] * u + ph[ax + 3]));
+      }
+      return a;
+    })(order[0]);
     var pos = new Float32Array(NP * 3);
     var lgeo = new T.BufferGeometry(); lgeo.setAttribute('position', new T.BufferAttribute(pos, 3));
     var line = new T.Line(lgeo, new T.LineBasicMaterial({ color: col })); line.frustumCulled = false; world.add(line);
@@ -172,7 +185,8 @@
     var pool = new T.Points(pgeo, new T.PointsMaterial({ color: col, size: 1, sizeAttenuation: false })); pool.frustumCulled = false; world.add(pool);
     threads.push({ order: order, chaos: chaos, pos: pos, off: new Float32Array(NP * 3), tmp: new Float32Array(NP * 3), len: new Float32Array(NP),
       lgeo: lgeo, line: line, K: K, s: s, ppos: ppos, pgeo: pgeo, pool: pool, col: new T.Color(col),
-      n: Math.round((40 + 340 * (i / (NT - 1))) * 1.5), delay: Math.abs(i - MID) / MID * 0.3 });
+      n: Math.round((40 + 340 * (i / (NT - 1))) * 1.5), delay: Math.abs(i - MID) / MID * 0.3,
+      ripple: (1 - i / (NT - 1)) * 0.3 });   // rings loosen from the centre outward
   }
 
   // ---- base dots: they make the mark, then the rings, then ride the threads
@@ -274,7 +288,7 @@
     var solid = F >= 0.999, filling = F > 0 && !solid;
 
     for (var ti = 0; ti < NT; ti++) {
-      var th = threads[ti], kk = sm((fm[2] - th.delay) / 0.7), O = th.order[fm[0]], Ch = th.chaos[fm[1]], p = th.pos, off = th.off, wob = 1 - fm[2];
+      var th = threads[ti], kk = sm((fm[2] - (fm[0] === 0 ? th.ripple : th.delay)) / 0.7), O = th.order[fm[0]], Ch = th.chaos[fm[1]], p = th.pos, off = th.off, wob = 1 - fm[2];
       for (var j = 0; j < p.length; j += 3) {
         var w = Math.sin(T0 * 0.5 + j * 0.0133) * 0.08 * wob;
         var bx = lerp(Ch[j] + w, O[j], kk), by = lerp(Ch[j + 1] - w, O[j + 1], kk), bz = lerp(Ch[j + 2] + w, O[j + 2], kk);
