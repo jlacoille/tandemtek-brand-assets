@@ -45,13 +45,13 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 40.9, Z1 = 43.8, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 40.0, Z1 = 42.0, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
-    [31.5, 0.62, 8.5], [41, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [44.2, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
+    [31.5, 0.62, 8.5], [40.0, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
+    [42.0, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
     [45.3, LOWEL, 3.6 + TAU - AZH],
     [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
