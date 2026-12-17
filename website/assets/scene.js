@@ -318,25 +318,41 @@
   // each loop, as the knot lets go, pair every grain with a spot in the word so that the
   // grain on the left gets a spot on the left, the near one a near spot, and so on: then no
   // grain has to cross the others, and it only eases a short way out before dropping
-  var aIdx = new Uint32Array(NG), bIdx = new Uint32Array(NG), ka = new Float32Array(NG), kb = new Float32Array(NG), sa = new Float32Array(NG), sb = new Float32Array(NG);
-  function assign(t, rot) {
-    for (var g = 0; g < NG; g++) {
-      along(threads[gth[g]], gs[g], tmp3, 0);
-      var r1 = rot + 0.04 * (grel[g] - t), c1 = Math.cos(r1), s1 = Math.sin(r1);
-      var x = tmp3[0] * c1 + tmp3[2] * s1, z = -tmp3[0] * s1 + tmp3[2] * c1;
-      ka[g] = x * fX.x + z * fX.z; kb[g] = x * fY.x + z * fY.z;
-      var t2 = gt[g] * 2; sa[g] = ab[t2] + gland[g * 2]; sb[g] = ab[t2 + 1] + gland[g * 2 + 1];
-      aIdx[g] = g; bIdx[g] = g;
+  var pk = new Float64Array(NG), aIdx = new Uint32Array(NG), bIdx = new Uint32Array(NG), ka = new Float32Array(NG), kb = new Float32Array(NG), sa = new Float32Array(NG), sb = new Float32Array(NG);
+  // the work is split into small steps, one per frame, done while the thread is still fading
+  // and before any grain moves, so no single frame has to carry it all
+  var C = 90, per = Math.ceil(NG / C), step = 0, STEPS = 6 + 6;
+  function sortBy(key, idx, from, to) {
+    // sort by packing each key and its grain number into one number: the browser's built-in
+    // number sort is many times faster than sorting with a compare function
+    var n = to - from;
+    for (var i = 0; i < n; i++) { var g = idx[from + i]; pk[i] = Math.round((key[g] + 50) * 2000) * 65536 + g; }
+    var v = pk.subarray(0, n).sort();
+    for (i = 0; i < n; i++) idx[from + i] = v[i] % 65536;
+  }
+  function assignStep(t, rot) {
+    if (step < 4) {
+      var g0 = Math.floor(NG * step / 4), g1 = Math.floor(NG * (step + 1) / 4);
+      for (var g = g0; g < g1; g++) {
+        along(threads[gth[g]], gs[g], tmp3, 0);
+        var r1 = rot + 0.04 * (grel[g] - t), c1 = Math.cos(r1), s1 = Math.sin(r1);
+        var x = tmp3[0] * c1 + tmp3[2] * s1, z = -tmp3[0] * s1 + tmp3[2] * c1;
+        ka[g] = x * fX.x + z * fX.z; kb[g] = x * fY.x + z * fY.z;
+        var t2 = gt[g] * 2; sa[g] = ab[t2] + gland[g * 2]; sb[g] = ab[t2 + 1] + gland[g * 2 + 1];
+        aIdx[g] = g; bIdx[g] = g;
+      }
+    } else if (step === 4) sortBy(ka, aIdx, 0, NG);
+    else if (step === 5) sortBy(sa, bIdx, 0, NG);
+    else {
+      var c = step - 6, cs = Math.ceil(C / 6);
+      for (var ci = c * cs; ci < Math.min(C, (c + 1) * cs); ci++) {
+        var c0 = ci * per, e = Math.min(NG, c0 + per);
+        if (c0 >= e) continue;
+        sortBy(kb, aIdx, c0, e); sortBy(sb, bIdx, c0, e);
+        for (var i = c0; i < e; i++) asg[aIdx[i]] = bIdx[i];
+      }
     }
-    aIdx.sort(function (p, q) { return ka[p] - ka[q]; });
-    bIdx.sort(function (p, q) { return sa[p] - sa[q]; });
-    var C = 90, per = Math.ceil(NG / C);
-    for (var c0 = 0; c0 < NG; c0 += per) {
-      var e = Math.min(NG, c0 + per);
-      var A = aIdx.subarray(c0, e).sort(function (p, q) { return kb[p] - kb[q]; });
-      var B = bIdx.subarray(c0, e).sort(function (p, q) { return sb[p] - sb[q]; });
-      for (var i = 0; i < A.length; i++) asg[A[i]] = B[i];
-    }
+    step++;
   }
   function sand(t, rot) {
     var f = ease((t - FLIP0) / (FLIP1 - FLIP0));
@@ -435,7 +451,12 @@
     }
 
     grains.visible = sandOn;
-    if (sandOn) { var lp = Math.floor(T0 / LOOP); if (lp !== asgLoop) { asgLoop = lp; assign(t, rot); } sand(t, rot); }
+    if (sandOn) {
+      var lp = Math.floor(T0 / LOOP);
+      if (lp !== asgLoop) { asgLoop = lp; step = 0; }
+      if (step < STEPS) { assignStep(t, rot); while (step < STEPS && t >= SAND0 - HOVER - 0.05) assignStep(t, rot); }
+      sand(t, rot);
+    }
     dots.visible = !solid && !sandOn;
     if (dots.visible) {
       var cr = Math.cos(rot), sr = Math.sin(rot), Wd = wander(t);
