@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandemTek Industries — software that does the job it was bought for</title>
-<meta name="claude:search" content="A one-page company website for a small software shop. It shows business consulting offers with prices, the shop's own products, a mail service and a website-building service, followed by anonymised client projects, a three-step way of working and a contact section. Light paper background with one blue accent, thin Raleway type and a circular logo mark.">
+<meta name="claude:search" content="A one-page company website for a small software shop. It shows business consulting offers with prices, the shop's own products, a mail service and a website-building service, followed by anonymised client projects, a three-step way of working and a contact section. Light paper background with a slowly turning 3D graphic of two interlocked rings, a dark band for products, one blue accent and thin Raleway type.">
 <meta name="description" content="TandemTek Industries is a small software shop in Guilford, Connecticut. We build working tools for medium-sized businesses and run products of our own.">
 <link rel="icon" type="image/png" href="data:image/png;base64,{{FAVICON}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,8 +55,12 @@ p{margin:0 0 16px;max-width:60ch}
 /* hero */
 .hero{padding:96px 0 96px}
 .hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:center}
-.hero .mark{width:100%;max-width:360px;justify-self:end;padding:24px}
-.hero .mark img{width:100%;height:auto;display:block}
+.hero{overflow:hidden}
+.hero .mark{position:relative;width:100%;max-width:520px;aspect-ratio:1;justify-self:end}
+.hero .mark img{position:absolute;inset:18%;width:64%;height:auto;transition:opacity 180ms ease-out}
+.hero .mark canvas{position:absolute;inset:-8%;width:116%!important;height:116%!important;display:block;opacity:0;transition:opacity 600ms ease-out}
+.hero .mark.live canvas{opacity:1}
+.hero .mark.live img{opacity:0}
 .hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 
 /* sections */
@@ -84,9 +88,26 @@ section{padding:96px 0;border-top:1px solid var(--tt-rule)}
 .offer .price{font-family:var(--tt-mono);font-weight:500;font-size:16px;color:var(--tt-text)}
 .offer .when{font-family:var(--tt-mono);font-size:13px;color:var(--tt-text-2)}
 .note{margin-top:32px;font-size:17px;color:var(--tt-text-2)}
+/* ink band */
+.band{background:var(--tt-ink);border-top:0}
+.band h2,.band h3{color:var(--tt-paper)}
+.band .eyebrow{color:var(--tt-n400)}
+.band .section-head p{color:var(--tt-n300)}
+.band .card{background:var(--tt-n800);border-color:rgba(244,244,243,.14)}
+.band .card p{color:var(--tt-n300)}
+.band .card .kind{color:var(--tt-n400)}
+.band .card .meta{border-top-color:var(--tt-n700)}
+.band .facts li{color:var(--tt-n300);border-top-color:var(--tt-n700)}
+.band .facts li::before{background:var(--tt-n500)}
+.band .status{color:var(--tt-n300)}
+.band .tlink{color:#18BCFE}
+.band + section{border-top:0}
 /* steps */
 .step{padding-top:8px}
-.step .num{width:48px;height:48px;border-radius:50%;border:1px solid var(--tt-ink);display:flex;align-items:center;justify-content:center;font-family:var(--tt-mono);font-size:15px;margin-bottom:24px}
+.steps{position:relative}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:32px;border-top:1px solid var(--tt-rule)}
+.step{position:relative}
+.step .num{background:var(--tt-page);width:48px;height:48px;border-radius:50%;border:1px solid var(--tt-ink);display:flex;align-items:center;justify-content:center;font-family:var(--tt-mono);font-size:15px;margin-bottom:24px}
 .step p{font-size:17px;color:var(--tt-text-2)}
 
 /* contact */
@@ -107,8 +128,9 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 
 @media (max-width:900px){
   .hero .wrap,.contact .wrap{grid-template-columns:1fr}
-  .hero .mark{justify-self:start;max-width:220px;order:-1;padding:12px}
+  .hero .mark{justify-self:center;max-width:360px;order:-1}
   .grid-2,.grid-3{grid-template-columns:1fr}
+  .steps::before{display:none}
   .top nav a:not(.btn){display:none}
   section,.hero{padding:64px 0}
 }
@@ -143,7 +165,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
         <a class="btn btn-secondary" href="#work">See what we've built</a>
       </div>
     </div>
-    <div class="mark"><img src="assets/tandemtek-mark-light-1024.png" alt="TandemTek Industries mark"></div>
+    <div class="mark" id="scene"><img src="assets/tandemtek-mark-light-1024.png" alt="TandemTek Industries mark"></div>
   </div>
 </div>
 
@@ -184,7 +206,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
   </div>
 </section>
 
-<section id="products">
+<section id="products" class="band">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Our products</p>
@@ -261,7 +283,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
       <h2>Same people, start to finish.</h2>
       <p>The people you scope the work with are the people who deliver it. Nothing gets handed to a team you've never met.</p>
     </div>
-    <div class="grid grid-3">
+    <div class="grid grid-3 steps">
       <div class="step">
         <div class="num" aria-hidden="true">01</div>
         <h3>Scope it plainly</h3>
@@ -305,5 +327,103 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
   </div>
 </footer>
 
+<script src="assets/three.min.js"></script>
+<script>
+{
+  const box = document.getElementById('scene');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ok = false;
+  try { ok = !!window.THREE && !!document.createElement('canvas').getContext('webgl'); } catch (e) {}
+  if (ok) {
+    const T = THREE;
+    const INK = 0x231F20, BLUE = 0x1B9BD1, N300 = 0xC1BCBD, N400 = 0xA29D9E;
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    box.appendChild(renderer.domElement);
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 0, 9.5);
+    const world = new T.Group(); scene.add(world);
+
+    // round point sprite — the brand's shape language is the circle
+    const dot = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'); g.fillStyle = '#fff';
+      g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
+      return new T.CanvasTexture(c);
+    })();
+    const pts = (pos, color, size, opacity) => {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      return new T.Points(geo, new T.PointsMaterial({ color, size, map: dot, alphaTest: 0.5,
+        transparent: opacity < 1, opacity, sizeAttenuation: false }));
+    };
+    const ring = (r, color, opacity) => {
+      const p = [];
+      for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; p.push(Math.cos(a) * r, Math.sin(a) * r, 0); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+      return new T.Line(geo, new T.LineBasicMaterial({ color, transparent: true, opacity }));
+    };
+
+    // a quiet shell of points for depth
+    const shell = []; const N = 420, R = 2.35;
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.39996;
+      shell.push(Math.cos(th) * rad * R, y * R, Math.sin(th) * rad * R);
+    }
+    const sphere = pts(shell, N300, 3, 1); world.add(sphere);
+    world.add(ring(R, N300, 0.6));
+
+    // the tandem: two interlocked rings — one ink, one Signal Blue
+    const R1 = 1.4, off = 0.7;
+    const a = new T.Group(), b = new T.Group();
+    a.position.x = -off; b.position.x = off; b.rotation.x = Math.PI / 2;
+    a.add(ring(R1, INK, 1)); b.add(ring(R1, BLUE, 1));
+    world.add(a, b);
+
+    // beads travelling each ring: the work moving through
+    const beads = (count) => { const p = new Float32Array(count * 3); return pts(p, INK, 7, 1); };
+    const ba = beads(7), bb = beads(7);
+    a.add(ba); b.add(bb);
+    const place = (obj, t, dir) => {
+      const arr = obj.geometry.attributes.position.array, n = arr.length / 3;
+      for (let i = 0; i < n; i++) {
+        const ang = dir * t + i / n * Math.PI * 2;
+        arr[i * 3] = Math.cos(ang) * R1; arr[i * 3 + 1] = Math.sin(ang) * R1; arr[i * 3 + 2] = 0;
+      }
+      obj.geometry.attributes.position.needsUpdate = true;
+    };
+
+    world.rotation.set(0.42, -0.5, 0.12);
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    addEventListener('pointermove', e => {
+      tx = (e.clientX / innerWidth - 0.5) * 0.5; ty = (e.clientY / innerHeight - 0.5) * 0.35;
+    }, { passive: true });
+
+    const size = () => {
+      const w = renderer.domElement.parentElement.clientWidth * 1.16;
+      renderer.setSize(w, w, false); camera.aspect = 1; camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(() => { size(); if (still) draw(0); }); ro.observe(box);
+    size();
+
+    let visible = true, t0 = performance.now();
+    const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(box);
+
+    function draw(t) {
+      const s = t / 1000;
+      place(ba, s * 0.35, 1); place(bb, s * 0.35, -1);
+      cx += (tx - cx) * 0.04; cy += (ty - cy) * 0.04;
+      world.rotation.y = -0.5 + s * 0.06 + cx;
+      world.rotation.x = 0.42 + cy;
+      sphere.rotation.y = -s * 0.03;
+      renderer.render(scene, camera);
+    }
+    function loop(now) { if (visible) draw(now - t0); requestAnimationFrame(loop); }
+    if (still) draw(4000); else requestAnimationFrame(loop);
+    box.classList.add('live');
+  }
+}
+</script>
 </body>
 </html>
