@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandemTek Industries — software that does the job it was bought for</title>
-<meta name="claude:search" content="A one-page company website for a small software shop. It shows the shop's own products, a mail service and a website-building service, followed by anonymised client projects, a three-step way of working and a contact section. Light paper background with one blue accent, thin Raleway type and a circular logo mark.">
+<meta name="claude:search" content="A one-page company website for a small software shop. It shows business consulting offers with prices, the shop's own products, a mail service and a website-building service, followed by anonymised client projects, a three-step way of working and a contact section. Light paper background with one blue accent, thin Raleway type and a circular logo mark.">
 <meta name="description" content="TandemTek Industries is a small software shop in Guilford, Connecticut. We build working tools for medium-sized businesses and run products of our own.">
 <link rel="icon" type="image/png" href="data:image/png;base64,{{FAVICON}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,6 +81,9 @@ section{padding:96px 0;border-top:1px solid var(--tt-rule)}
 .tlink{font-family:var(--tt-sans);font-weight:400;font-size:16px;color:var(--tt-link);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .tlink:hover{text-decoration:underline}
 
+.offer .price{font-family:var(--tt-mono);font-weight:500;font-size:16px;color:var(--tt-text)}
+.offer .when{font-family:var(--tt-mono);font-size:13px;color:var(--tt-text-2)}
+.note{margin-top:32px;font-size:17px;color:var(--tt-text-2)}
 /* steps */
 .step{padding-top:8px}
 .step .num{width:48px;height:48px;border-radius:50%;border:1px solid var(--tt-ink);display:flex;align-items:center;justify-content:center;font-family:var(--tt-mono);font-size:15px;margin-bottom:24px}
@@ -118,6 +121,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
   <div class="wrap">
     <a href="#top" aria-label="TandemTek Industries, home"><img src="assets/tandemtek-wordmark-ink.png" alt="TandemTek Industries"></a>
     <nav aria-label="Main">
+      <a href="#consulting">Consulting</a>
       <a href="#products">Products</a>
       <a href="#work">Client work</a>
       <a href="#how">How we work</a>
@@ -131,9 +135,9 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 <div class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Software shop · Guilford, Connecticut</p>
+      <p class="eyebrow">Consulting &amp; software · Guilford, Connecticut</p>
       <h1>Software that does the job it was bought for.</h1>
-      <p class="lede">We build working tools for medium-sized businesses — and we run products of our own, so we know what it takes to keep something running after launch day.</p>
+      <p class="lede">We help small and mid-sized businesses fix how their work actually runs — then build the tools to keep it that way. We run products of our own, so we know what it takes to keep something working after launch day.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#contact">Start a conversation</a>
         <a class="btn btn-secondary" href="#work">See what we've built</a>
@@ -142,6 +146,43 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     <div class="mark"><img src="assets/tandemtek-mark-light-1024.png" alt="TandemTek Industries mark"></div>
   </div>
 </div>
+
+<section id="consulting">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Business consulting</p>
+      <h2>Fix how the work runs, before you buy software for it.</h2>
+      <p>For small and mid-sized companies, churches and nonprofits — places where one person is holding too much together and the systems were built for a smaller version of the organisation.</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card offer">
+        <p class="kind">Start here</p>
+        <h3>Operations review</h3>
+        <p>Two weeks inside how your work actually moves, then a written answer: what is breaking, what it is costing you, and the three things to fix first.</p>
+        <div class="meta"><span class="price">$2,500</span><span class="when">Two weeks · fixed price</span></div>
+      </article>
+      <article class="card offer">
+        <p class="kind">Customer records</p>
+        <h3>CRM move or clean-up</h3>
+        <p>Getting your customer records out of the old system and into the new one without losing the history — and without the mess coming back six months later.</p>
+        <div class="meta"><span class="price">from $6,000</span><span class="when">Four to eight weeks · fixed scope</span></div>
+      </article>
+      <article class="card offer">
+        <p class="kind">Ongoing</p>
+        <h3>Operations help, one day a week</h3>
+        <p>A senior operations person on your team without the salary. Pipeline and forecasting, processes that hold, and the weekly habits that stop things slipping.</p>
+        <div class="meta"><span class="price">$4,500 / month</span><span class="when">Three months minimum</span></div>
+      </article>
+      <article class="card offer">
+        <p class="kind">Automation</p>
+        <h3>A back office that runs itself</h3>
+        <p>The reporting nobody has time to do: a daily brief before you open your laptop, a weekly read on what is slipping, and checks that your records are still true. Built on what you already use.</p>
+        <div class="meta"><span class="price">from $8,000</span><span class="when">Three to six weeks</span></div>
+      </article>
+    </div>
+    <p class="note">Every engagement starts with a free half-hour conversation. You get a written scope and price before anything starts, and you own everything at the end — the systems, the documentation, the accounts.</p>
+  </div>
+</section>
 
 <section id="products">
   <div class="wrap">
