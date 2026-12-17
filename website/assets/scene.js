@@ -50,8 +50,8 @@
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
     [31.5, 0.62, 8.5], [41, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [45, 0.28, 3.6 + TAU]                    // round to the mark's angle, looking across the floor,
-                                             // which then tips up to face it
+    [45, 0.62, 3.6 + TAU],                   // round to the mark's heading, looking down on the word
+    [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
   function view(t) {
     for (var i = 0; i < VIEW.length - 1; i++) {
@@ -139,9 +139,7 @@
   function fill(t) {
     if (t < 17) return 0;
     if (t < 20.5) return grow((t - 17) / 3.5);
-    if (t < 37.6) return 1;
-    if (t < 39.2) return grow(1 - (t - 37.6) / 1.6);
-    return 0;
+    return 1;                            // from 38s every dot of the knot falls as sand
   }
   // how far the base dots have left the mark for the threads: 0 = making the mark
   function gather(t) {
@@ -197,9 +195,9 @@
   for (var q = 0; q < raw.length; q += 4) {
     var x = (raw.charCodeAt(q) | raw.charCodeAt(q + 1) << 8) / 65535 * 2 - 1;
     var y = (raw.charCodeAt(q + 2) | raw.charCodeAt(q + 3) << 8) / 65535 * 2 - 1;
-    logo.push([x, y, q / 4 < NB ? 1 : 0]);
+    logo.push([x, y, q / 4 < NB ? 1 : 0, 0]);
   }
-  for (q = 0; q < NC; q++) { var a = q / NC * TAU; logo.push([Math.cos(a) * RING, Math.sin(a) * RING, 0]); }
+  for (q = 0; q < NC; q++) { var a = q / NC * TAU; logo.push([Math.cos(a) * RING, Math.sin(a) * RING, 0, 1]); }
   for (q = logo.length - 1; q > 0; q--) { var r2 = Math.floor(rnd() * (q + 1)), t2 = logo[q]; logo[q] = logo[r2]; logo[r2] = t2; }
 
   // place each dot on its line of sight from the mark's vantage point, at a random depth
@@ -218,7 +216,7 @@
   var qFace = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(cR, cU, new T.Vector3().crossVectors(cR, cU)));
   var qNow = new T.Quaternion(), pX = new T.Vector3(), pY = new T.Vector3();
   var anam = new Float32Array(ND * 3), drift = new Float32Array(ND * 3), dcol = new Float32Array(ND * 3), lcol = new Float32Array(ND * 3), tcol = new Float32Array(ND * 3);
-  var dth = new Uint8Array(ND), darc = new Float32Array(ND), dlag = new Float32Array(ND), rel = new Float32Array(ND), spray = new Float32Array(ND * 2), ab = new Float32Array(ND * 2), flag = new Float32Array(ND), doff = new Float32Array(ND * 3);
+  var dth = new Uint8Array(ND), darc = new Float32Array(ND), dlag = new Float32Array(ND), ab = new Float32Array(ND * 2), dcirc = new Uint8Array(ND), doff = new Float32Array(ND * 3);
   var v = new T.Vector3(), d = 0;
   threads.forEach(function (th, ti) {
     for (var m = 0; m < th.n; m++, d++) {
@@ -236,12 +234,7 @@
       lcol[d * 3] = c.r; lcol[d * 3 + 1] = c.g; lcol[d * 3 + 2] = c.b;
       tcol[d * 3] = th.col.r; tcol[d * 3 + 1] = th.col.g; tcol[d * 3 + 2] = th.col.b;
       dth[d] = ti; darc[d] = (m + 0.5) / th.n; dlag[d] = rnd(0, 0.45);
-      // sand: each grain lets go of the knot at its own moment, falls with a little sideways
-      // spray, lands on the floor and slides a touch; later the floor tips up into the mark
-      rel[d] = SAND0 + 1.4 * darc[d] + rnd(0, 1.2);
-      var sa = rnd(0, TAU), sm2 = rnd(0.05, 0.35); spray[d * 2] = Math.cos(sa) * sm2; spray[d * 2 + 1] = Math.sin(sa) * sm2;
-      ab[d * 2] = L[0] * LOGO_SCALE * HW; ab[d * 2 + 1] = L[1] * LOGO_SCALE * HW;
-      flag[d] = rnd(0, 0.8);
+      ab[d * 2] = L[0] * LOGO_SCALE * HW; ab[d * 2 + 1] = L[1] * LOGO_SCALE * HW; dcirc[d] = L[3];
     }
   });
   var dpos = new Float32Array(ND * 3);
@@ -250,6 +243,32 @@
   dgeo.setAttribute('color', new T.BufferAttribute(dcol, 3));
   var dots = new T.Points(dgeo, new T.PointsMaterial({ size: DOT, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, depthTest: false }));
   dots.frustumCulled = false; world.add(dots);
+
+  // ---- sand: every dot the knot is drawn with (its base dots and every fill dot) becomes a
+  // grain, so nothing vanishes. Each grain is bound for one dot of the mark: word grains land
+  // roughly where their letter is, circle grains land in a loose halo round the word. When
+  // the floor tips up the word tightens and the halo pulls into the circle; by the end every
+  // grain sits exactly on a base dot, so handing back to the base dots at the loop is invisible.
+  var KP = threads[0].K, NG = ND + NT * KP, RC = RING * LOGO_SCALE * HW;
+  var gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
+  for (var g = 0; g < NG; g++) {
+    if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
+    else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
+    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
+    var tg = gt[g];
+    if (dcirc[tg]) {
+      var ca = Math.atan2(ab[tg * 2 + 1], ab[tg * 2]) + rnd(-0.6, 0.6), cr2 = RC * Math.sqrt(rnd(0.45, 1.8));
+      gland[g * 2] = Math.cos(ca) * cr2 - ab[tg * 2]; gland[g * 2 + 1] = Math.sin(ca) * cr2 - ab[tg * 2 + 1];
+    } else {
+      gland[g * 2] = (rnd() + rnd() + rnd() - 1.5) * 0.1; gland[g * 2 + 1] = (rnd() + rnd() + rnd() - 1.5) * 0.1;
+    }
+  }
+  var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
+  var ggeo = new T.BufferGeometry();
+  ggeo.setAttribute('position', new T.BufferAttribute(gpos, 3));
+  ggeo.setAttribute('color', new T.BufferAttribute(gcol, 3));
+  var grains = new T.Points(ggeo, new T.PointsMaterial({ size: DOT, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, depthTest: false }));
+  grains.frustumCulled = false; grains.visible = false; world.add(grains);
 
   // ---- pointer: a light push that bends things and lets them spring back
   var tx = 0, ty = 0, cx = 0, cy = 0;
@@ -285,40 +304,41 @@
     out[o] = lerp(p[a], p[b], u); out[o + 1] = lerp(p[a + 1], p[b + 1], u); out[o + 2] = lerp(p[a + 2], p[b + 2], u);
   }
 
-  // the knot as sand: grains fall from it onto a floor, then the floor tips up to face the
-  // mark's vantage point while the grains slide across it into the shape of the mark.
-  // Worked out in the room's fixed frame (the floor doesn't turn with the knot), then
-  // turned into the knot's slowly rotating frame to draw.
-  function sand(t, T0, rot) {
+  // the knot as sand: grains fall from it onto a floor in the rough shape of the word, then
+  // the floor tips up to face the mark's vantage point while the word tightens and the
+  // circle gathers. Worked out in the room's fixed frame (the floor doesn't turn with the
+  // knot), then turned into the knot's slowly rotating frame to draw.
+  function sand(t, rot) {
     var f = ease((t - FLIP0) / (FLIP1 - FLIP0));
     qNow.copy(qFloor).slerp(qFace, f);
     pX.set(1, 0, 0).applyQuaternion(qNow); pY.set(0, 1, 0).applyQuaternion(qNow);
-    var oy = lerp(FLOOR, 0, f), cr = Math.cos(rot), sr = Math.sin(rot);
-    for (var dd = 0; dd < ND; dd++) {
-      var o = dd * 3, o2 = dd * 2, tau = t - rel[dd];
-      along(threads[dth[dd]], darc[dd], tmp3, 0);
-      // where this grain was on the knot when it let go, in the room's frame
-      var r0 = rot - 0.04 * Math.max(0, tau), c0 = Math.cos(r0), s0 = Math.sin(r0);
-      var x0 = tmp3[0] * c0 + tmp3[2] * s0, y0 = tmp3[1], z0 = -tmp3[0] * s0 + tmp3[2] * c0, x, y, z;
-      var vx = spray[o2], vz = spray[o2 + 1];
-      if (tau <= 0) { x = x0; y = y0; z = z0; }
-      else {
-        var tl = Math.sqrt(Math.max(0, 2 * (y0 - FLOOR) / GRAV));
-        if (tau < tl) { x = x0 + vx * tau; y = y0 - 0.5 * GRAV * tau * tau; z = z0 + vz * tau; }
-        else { var sl = 0.6 * (1 - Math.exp(-(tau - tl) * 4)); x = x0 + vx * (tl + sl); y = FLOOR; z = z0 + vz * (tl + sl); }
-      }
-      var m = 0;
-      if (t > FLIP0) {
-        // grain's place on the floor, as two numbers across the floor; slide to its place in the mark
-        var a0 = x * fX.x + z * fX.z, b0 = x * fY.x + z * fY.z;
-        m = ease((t - FLIP0 - flag[dd]) / (FLIP1 - FLIP0 - 0.5));
-        var a = lerp(a0, ab[o2], m), b = lerp(b0, ab[o2 + 1], m);
+    var oy = lerp(FLOOR, 0, f), cr = Math.cos(rot), sr = Math.sin(rot), flip = t > FLIP0;
+    for (var g = 0; g < NG; g++) {
+      var o = g * 3, o2 = g * 2, tg = gt[g], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
+      if (flip) {
+        m = ease((t - FLIP0 - gflag[g]) / (FLIP1 - FLIP0 - 0.8));
+        var a = ab[t2] + gland[o2] * (1 - m), b = ab[t2 + 1] + gland[o2 + 1] * (1 - m);
         x = pX.x * a + pY.x * b; y = oy + pX.y * a + pY.y * b; z = pX.z * a + pY.z * b;
+      } else {
+        var la = ab[t2] + gland[o2], lb = ab[t2 + 1] + gland[o2 + 1];
+        var fx = fX.x * la + fY.x * lb, fz = fX.z * la + fY.z * lb;
+        if (tau > 0 && tau > 1.3) { x = fx; y = FLOOR; z = fz; }
+        else {
+          // where this grain was on the knot when it let go, in the room's frame
+          along(threads[gth[g]], gs[g], tmp3, 0);
+          var r0 = rot - 0.04 * Math.max(0, tau), c0 = Math.cos(r0), s0 = Math.sin(r0);
+          var x0 = tmp3[0] * c0 + tmp3[2] * s0, y0 = tmp3[1], z0 = -tmp3[0] * s0 + tmp3[2] * c0;
+          var tl = Math.sqrt(Math.max(0.0001, 2 * (y0 - FLOOR) / GRAV));
+          if (tau <= 0) { x = x0; y = y0; z = z0; }
+          else if (tau < tl) { var k = tau / tl; x = lerp(x0, fx, k); y = y0 - 0.5 * GRAV * tau * tau; z = lerp(z0, fz, k); }
+          else { x = fx; y = FLOOR; z = fz; }
+        }
       }
-      dpos[o] = x * cr - z * sr; dpos[o + 1] = y; dpos[o + 2] = x * sr + z * cr;
-      doff[o] = doff[o + 1] = doff[o + 2] = 0;
-      dcol[o] = lerp(tcol[o], lcol[o], m); dcol[o + 1] = lerp(tcol[o + 1], lcol[o + 1], m); dcol[o + 2] = lerp(tcol[o + 2], lcol[o + 2], m);
+      gpos[o] = x * cr - z * sr; gpos[o + 1] = y; gpos[o + 2] = x * sr + z * cr;
+      var tc = threads[gth[g]].col, l3 = tg * 3;
+      gcol[o] = lerp(tc.r, lcol[l3], m); gcol[o + 1] = lerp(tc.g, lcol[l3 + 1], m); gcol[o + 2] = lerp(tc.b, lcol[l3 + 2], m);
     }
+    ggeo.attributes.position.needsUpdate = true; ggeo.attributes.color.needsUpdate = true;
   }
 
   function draw(T0) {
@@ -337,11 +357,14 @@
     }
     var reach = Math.max(70, W * 0.16), power = touch.on ? 1 : touch.fade;
     touch.fade *= 0.9;
-    var solid = F >= 0.999, filling = F > 0 && !solid;
+    var sandOn = t >= SAND0 - 0.8;
+    var solid = F >= 0.999, filling = F > 0 && !solid && !sandOn;
     // handover: the line fades in underneath once the dots are dense, and the dots fade
     // out only at the very end, so there is never a frame where one swaps for the other
     var xF = Math.log(F * 511 + 1) / Math.LN2 / 9;   // back to time: 0 at the first dot, 1 when full
-    var lineA = sm((xF - 0.68) / 0.32), dotA = 1 - sm((xF - 0.9) / 0.1), showLine = lineA > 0.001;
+    var lineA = sm((xF - 0.68) / 0.32), dotA = 1 - sm((xF - 0.9) / 0.1);
+    if (sandOn) lineA = 1 - sm((t - (SAND0 - 0.8)) / 0.7);   // the grains sit on the thread, the thread fades off them
+    var showLine = lineA > 0.001;
     dots.material.opacity = dotA;
 
     for (var ti = 0; ti < NT; ti++) {
@@ -368,11 +391,12 @@
       }
     }
 
-    dots.visible = !solid;
-    if (!solid) {
+    grains.visible = sandOn;
+    if (sandOn) sand(t, rot);
+    dots.visible = !solid && !sandOn;
+    if (dots.visible) {
       var cr = Math.cos(rot), sr = Math.sin(rot), Wd = wander(t);
-      if (t >= SAND0 - 0.8) { sand(t, T0, rot); }
-      else {
+      {
       // at the start of the loop the dots arrive as a flat face; while the view holds still
       // each one slides along its own line of sight to its scattered depth, which looks
       // identical from here and is what makes the mark fall apart when the view swings
