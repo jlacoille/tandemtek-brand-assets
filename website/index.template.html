@@ -404,7 +404,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
       const dgeo = new T.BufferGeometry(); dgeo.setAttribute('position', new T.BufferAttribute(dpos, 3));
       const dmat = new T.PointsMaterial({ color, size: 1, transparent: true, depthWrite: false, sizeAttenuation: false });
       world.add(new T.Points(dgeo, dmat));
-      threads.push({ order, chaos, pos, lgeo, lmat, idx, jit, dpos, dgeo, dmat, delay: Math.abs(i - MID) / MID * 0.3 });
+      threads.push({ off: new Float32Array(NP * 3), order, chaos, pos, lgeo, lmat, idx, jit, dpos, dgeo, dmat, delay: Math.abs(i - MID) / MID * 0.3 });
     }
 
     const CYCLE = 15, P = passes.length;
@@ -424,8 +424,13 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     const mix = (a, b, f, k) => lerp(passes[a][f], passes[b][f], k);
 
     let tx = 0, ty = 0, cx = 0, cy = 0;
-    box.addEventListener('pointermove', e => { const b = box.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width - 0.5) * 0.35; ty = ((e.clientY - b.top) / b.height - 0.5) * 0.25; });
-    box.addEventListener('pointerleave', () => { tx = ty = 0; });
+    // where the visitor is touching or pointing, in the drawing's own pixels
+    const touch = { x: 0, y: 0, on: false, fade: 0 }, v = new T.Vector3(), camR = new T.Vector3(), camU = new T.Vector3();
+    const at = e => { const b = box.getBoundingClientRect(); touch.x = e.clientX - b.left; touch.y = e.clientY - b.top; return b; };
+    box.addEventListener('pointermove', e => { const b = at(e); touch.on = true; tx = (touch.x / b.width - 0.5) * 0.35; ty = (touch.y / b.height - 0.5) * 0.25; });
+    box.addEventListener('pointerdown', e => { at(e); touch.on = true; });
+    const lift = () => { if (touch.on) touch.fade = 1; touch.on = false; tx = ty = 0; };
+    box.addEventListener('pointerleave', lift); box.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') lift(); }); box.addEventListener('pointercancel', lift);
 
     const size = () => { const w = box.clientWidth; renderer.setSize(w, w, false); camera.aspect = 1; camera.updateProjectionMatrix(); };
     const ro = new ResizeObserver(() => { size(); if (still) draw(CYCLE + 9); }); ro.observe(box);
@@ -436,29 +441,52 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     function draw(t) {
       const s = st(t), wob = 1 - s.k;
       const dotsA = mix(s.sA, s.sB, 'dots', s.sk), linesA = mix(s.sA, s.sB, 'lines', s.sk), scatter = mix(s.sA, s.sB, 'scatter', s.sk);
-      for (const th of threads) {
-        const kk = sm((s.k - th.delay) / 0.7), O = th.order[s.cur], Ch = th.chaos[s.chaosIdx], p = th.pos;
-        for (let j = 0; j < p.length; j += 3) {
-          const w = Math.sin(t * 0.5 + j * 0.02) * 0.08 * wob;
-          p[j] = lerp(Ch[j] + w, O[j], kk); p[j + 1] = lerp(Ch[j + 1] - w, O[j + 1], kk); p[j + 2] = lerp(Ch[j + 2] + w, O[j + 2], kk);
-        }
-        th.lgeo.attributes.position.needsUpdate = true;
-        // dots ride the thread; in the dot pass they are also flung wide while loose
-        const fling = scatter * (1 - kk) * 0.7;
-        for (let d = 0; d < th.idx.length; d++) {
-          const v = th.idx[d] * 3, q = d * 3;
-          th.dpos[q] = p[v] + th.jit[q] * fling; th.dpos[q + 1] = p[v + 1] + th.jit[q + 1] * fling; th.dpos[q + 2] = p[v + 2] + th.jit[q + 2] * fling;
-        }
-        th.dgeo.attributes.position.needsUpdate = true;
-        th.lmat.opacity = linesA; th.lmat.visible = linesA > 0.01;
-        th.dmat.opacity = dotsA; th.dmat.visible = dotsA > 0.01;
-      }
+      // place the camera first, so the touch test below sees what the visitor sees
       world.rotation.y = t * 0.04;
       cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
       const el = Math.max(0.05, Math.min(1.53, mix(s.vA, s.vB, 'el', s.vk) + cy)), az = mix(s.vA, s.vB, 'az', s.vk) + cx;
       const D = 11.5;
       camera.position.set(Math.cos(el) * Math.sin(az) * D, Math.sin(el) * D, Math.cos(el) * Math.cos(az) * D);
       camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(); world.updateMatrixWorld();
+      // touch: the screen directions, turned into the object's own frame
+      const W = box.clientWidth, touching = touch.on || touch.fade > 0.01;
+      if (touching) {
+        camR.setFromMatrixColumn(camera.matrixWorld, 0); camU.setFromMatrixColumn(camera.matrixWorld, 1);
+        const ry = -world.rotation.y, cs = Math.cos(ry), sn = Math.sin(ry);
+        camR.set(camR.x * cs + camR.z * sn, camR.y, -camR.x * sn + camR.z * cs);
+        camU.set(camU.x * cs + camU.z * sn, camU.y, -camU.x * sn + camU.z * cs);
+      }
+      const reach = Math.max(60, W * 0.14), power = touch.on ? 1 : touch.fade;
+      touch.fade *= 0.9;
+      for (const th of threads) {
+        const kk = sm((s.k - th.delay) / 0.7), O = th.order[s.cur], Ch = th.chaos[s.chaosIdx], p = th.pos, off = th.off;
+        for (let j = 0; j < p.length; j += 3) {
+          const w = Math.sin(t * 0.5 + j * 0.02) * 0.08 * wob;
+          const bx = lerp(Ch[j] + w, O[j], kk), by = lerp(Ch[j + 1] - w, O[j + 1], kk), bz = lerp(Ch[j + 2] + w, O[j + 2], kk);
+          if (touching) {
+            v.set(bx + off[j], by + off[j + 1], bz + off[j + 2]).applyMatrix4(world.matrixWorld).project(camera);
+            const sx = (v.x + 1) / 2 * W - touch.x, sy = (1 - v.y) / 2 * W - touch.y, d = Math.hypot(sx, sy);
+            if (d < reach && d > 0.001) {
+              const f = (1 - d / reach) ** 2 * 0.09 * power, nx = sx / d, ny = -sy / d;
+              off[j] += (camR.x * nx + camU.x * ny) * f; off[j + 1] += (camR.y * nx + camU.y * ny) * f; off[j + 2] += (camR.z * nx + camU.z * ny) * f;
+            }
+          }
+          // resilience: every displaced point is pulled back toward where it belongs
+          off[j] *= 0.96; off[j + 1] *= 0.96; off[j + 2] *= 0.96;
+          p[j] = bx + off[j]; p[j + 1] = by + off[j + 1]; p[j + 2] = bz + off[j + 2];
+        }
+        th.lgeo.attributes.position.needsUpdate = true;
+        // dots ride the thread; in the dot pass they are also flung wide while loose
+        const fling = scatter * (1 - kk) * 0.7;
+        for (let d = 0; d < th.idx.length; d++) {
+          const v3 = th.idx[d] * 3, q = d * 3;
+          th.dpos[q] = p[v3] + th.jit[q] * fling; th.dpos[q + 1] = p[v3 + 1] + th.jit[q + 1] * fling; th.dpos[q + 2] = p[v3 + 2] + th.jit[q + 2] * fling;
+        }
+        th.dgeo.attributes.position.needsUpdate = true;
+        th.lmat.opacity = linesA; th.lmat.visible = linesA > 0.01;
+        th.dmat.opacity = dotsA; th.dmat.visible = dotsA > 0.01;
+      }
       renderer.render(scene, camera);
     }
     const t0 = performance.now();
