@@ -43,19 +43,19 @@
   // dots multiplying: each step doubles the count, nine doublings from a few to all
   function grow(x) { x = x <= 0 ? 0 : x >= 1 ? 1 : x; return (Math.pow(2, 9 * x) - 1) / 511; }
 
-  var R = 1.7, NT = 15, NP = 240, MID = 7, D = 11.5, LOOP = 50, TAU = Math.PI * 2;
+  var R = 1.7, NT = 15, NP = 240, MID = 7, D = 11.5, LOOP = 45.2, TAU = Math.PI * 2;
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 39.8, Z1 = 41.8, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 37.0, Z1 = 39.0, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
-    [31.5, 0.62, 8.5], [39.8, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [41.8, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
-    [45.3, LOWEL, 3.6 + TAU - AZH],
-    [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
+    [31.5, 0.62, 8.5], [37.0, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
+    [39.0, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
+    [40.5, LOWEL, 3.6 + TAU - AZH],
+    [44.0, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
   function view(t) {
     for (var i = 0; i < VIEW.length - 1; i++) {
@@ -210,7 +210,7 @@
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
   // the floor the sand lands on, and the flat face of the mark it tips up into
-  var SAND0 = 39.8, FLOOR = -1.75, GRAV = 26.0, HOVER = 0.8, FLIP0 = 45.3, FLIP1 = 48.8;
+  var SAND0 = 37.0, FLOOR = -1.75, GRAV = 26.0, HOVER = 0.8, FLIP0 = 40.5, FLIP1 = 44.0;
   var HW = D * Math.tan(15 * Math.PI / 180);              // half the view's height at the centre
   var cR = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 0);
   var cU = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 1);
@@ -445,7 +445,7 @@
     // no pull-back: the moment the bottom drops out the camera swings and drops, in one move,
     // down to the ground and in close and low with a wide lens, so the near letters loom and
     // the far ones shrink away; it all eases back as the floor tips up into the mark
-    var back = ramp(t, 45.6, 48.2), zA = eo((t - Z0) / ZA) - back, zB = ramp(t, Z0, Z1) - back;
+    var back = ramp(t, 40.8, 43.4), zA = eo((t - Z0) / ZA) - back, zB = ramp(t, Z0, Z1) - back;
     aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
     var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
