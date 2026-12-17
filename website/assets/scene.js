@@ -251,17 +251,17 @@
   // grain sits exactly on a base dot, so handing back to the base dots at the loop is invisible.
   var KP = threads[0].K, NG = ND + NT * KP, RC = RING * LOGO_SCALE * HW;
   var gth = new Uint8Array(NG), gs = new Float32Array(NG), gt = new Uint16Array(NG), grel = new Float32Array(NG), gflag = new Float32Array(NG), gland = new Float32Array(NG * 2);
+  // only the word "tandemtek" lands; INDUSTRIES (below it in the mark) and the circle
+  // are made of grains that land inside the word and pull out of it as the floor tips up
+  var WCUT = -0.11 * LOGO_SCALE * HW, word = [];
+  for (var w = 0; w < ND; w++) if (!dcirc[w] && ab[w * 2 + 1] > WCUT) word.push(w);
+  function jit() { return (rnd() + rnd() + rnd() - 1.5) * 0.1; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
     grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
-    var tg = gt[g];
-    if (dcirc[tg]) {
-      var ca = Math.atan2(ab[tg * 2 + 1], ab[tg * 2]) + rnd(-0.6, 0.6), cr2 = RC * Math.sqrt(rnd(0.45, 1.8));
-      gland[g * 2] = Math.cos(ca) * cr2 - ab[tg * 2]; gland[g * 2 + 1] = Math.sin(ca) * cr2 - ab[tg * 2 + 1];
-    } else {
-      gland[g * 2] = (rnd() + rnd() + rnd() - 1.5) * 0.1; gland[g * 2 + 1] = (rnd() + rnd() + rnd() - 1.5) * 0.1;
-    }
+    var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
+    gland[g * 2] = ab[lw * 2] + jit() - ab[tg * 2]; gland[g * 2 + 1] = ab[lw * 2 + 1] + jit() - ab[tg * 2 + 1];
   }
   var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
   var ggeo = new T.BufferGeometry();
