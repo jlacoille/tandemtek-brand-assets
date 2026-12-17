@@ -358,7 +358,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     const passes = [
       { el: 1.52, az: 0.0, dots: 1, lines: 0, scatter: 1 },
       { el: 0.10, az: 0.6, dots: 0, lines: 1, scatter: 0 },
-      { el: 0.62, az: 2.2, dots: 0.55, lines: 1, scatter: 0 }
+      { el: 0.62, az: 2.2, dots: 0, lines: 1, scatter: 0 }
     ];
     const latOf = i => lerp(-1.22, 1.22, i / (NT - 1));
     const orderFor = (p, i, j) => {
@@ -397,12 +397,12 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
       const lmat = new T.LineBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false });
       world.add(new T.Line(lgeo, lmat));
       // dots: count follows the ring's size, so spacing looks even from above
-      const n = Math.round(12 + 110 * (i / (NT - 1)));
+      const n = Math.round(40 + 340 * (i / (NT - 1)));
       const idx = Array.from({ length: n }, (_, k) => Math.round(k / n * (NP - 1)));
       const jit = Float32Array.from({ length: n * 3 }, () => rnd(-1, 1));
       const dpos = new Float32Array(n * 3);
       const dgeo = new T.BufferGeometry(); dgeo.setAttribute('position', new T.BufferAttribute(dpos, 3));
-      const dmat = new T.PointsMaterial({ color, size: 0.9 * DPR + 0.6, map: dotTex, alphaTest: 0.05, transparent: true, depthWrite: false, sizeAttenuation: false });
+      const dmat = new T.PointsMaterial({ color, size: 1, transparent: true, depthWrite: false, sizeAttenuation: false });
       world.add(new T.Points(dgeo, dmat));
       threads.push({ order, chaos, pos, lgeo, lmat, idx, jit, dpos, dgeo, dmat, delay: Math.abs(i - MID) / MID * 0.3 });
     }
