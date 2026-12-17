@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandemTek Industries — software that does the job it was bought for</title>
-<meta name="claude:search" content="A one-page company website for a small software shop. It shows business consulting offers with prices, the shop's own products, a mail service and a website-building service, followed by anonymised client projects, a three-step way of working and a contact section. Light paper background with a wide 3D band where scattered pieces of work pass through three rings and come out in order, a dark band for products, one blue accent and thin Raleway type.">
+<meta name="claude:search" content="A one-page company website for a small consulting and software shop in Connecticut. Beside the headline, a fine-line 3D drawing goes from chaos to order: scattered dots settle into circles, tangled threads comb into a striped globe, and a tangle winds into a spiral. Below are priced consulting offers, two products on a dark band, anonymised client work, how the shop works and contact details.">
 <meta name="description" content="TandemTek Industries is a small software shop in Guilford, Connecticut. We build working tools for medium-sized businesses and run products of our own.">
 <link rel="icon" type="image/png" href="data:image/png;base64,{{FAVICON}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,18 +54,12 @@ p{margin:0 0 16px;max-width:60ch}
 
 /* hero */
 .hero{padding:96px 0 96px}
-.hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:center}
-.hero .mark{width:100%;max-width:360px;justify-self:end;padding:24px}
-.hero .mark img{width:100%;height:auto;display:block}
-.flow{display:none;position:relative;height:380px;margin-top:56px;border-top:1px solid var(--tt-rule);border-bottom:1px solid var(--tt-rule)}
-.flow canvas{display:block;width:100%!important;height:100%!important}
-.flow .tag{position:absolute;transform:translate(-50%,0);font-family:var(--tt-mono);font-size:13px;color:var(--tt-text-2);white-space:nowrap;pointer-events:none}
-.flow .end{position:absolute;top:16px;font-family:var(--tt-mono);font-size:12px;color:var(--tt-n600)}
-.hero.live .flow{display:block}
-.hero.live .mark{display:none}
-.hero.live .wrap{grid-template-columns:1fr}
-.hero.live .wrap > div:first-child{max-width:760px}
-.hero.live{padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+.hero .mark{position:relative;width:100%;max-width:560px;aspect-ratio:1;justify-self:end}
+.hero .mark img{position:absolute;inset:20%;width:60%;height:auto;display:block;transition:opacity 300ms ease-out}
+.hero .mark canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity 700ms ease-out;touch-action:pan-y}
+.hero .mark.live canvas{opacity:1}
+.hero .mark.live img{opacity:0}
 .hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 
 /* sections */
@@ -133,8 +127,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 
 @media (max-width:900px){
   .hero .wrap,.contact .wrap{grid-template-columns:1fr}
-  .hero .mark{justify-self:start;max-width:220px;order:-1;padding:12px}
-  .flow{height:260px;margin-top:40px}
+  .hero .mark{justify-self:center;max-width:340px;margin-top:8px}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .steps::before{display:none}
   .top nav a:not(.btn){display:none}
@@ -171,11 +164,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
         <a class="btn btn-secondary" href="#work">See what we've built</a>
       </div>
     </div>
-    <div class="mark"><img src="assets/tandemtek-mark-light-1024.png" alt="TandemTek Industries mark"></div>
-  </div>
-  <div class="flow" id="flow" role="img" aria-label="Illustration: scattered, uneven pieces of work move through three stages — review, fix, run — and come out lined up and orderly.">
-    <span class="end" style="left:32px">How work arrives</span>
-    <span class="end" style="right:32px">How it leaves</span>
+    <div class="mark" id="scene" role="img" aria-label="Illustration: one shape seen three ways — scattered dots settle into concentric circles from above, tangled threads comb into a striped globe from the side, and a tangle winds into one spiral round the globe."><img src="assets/tandemtek-mark-light-1024.png" alt=""></div>
   </div>
 </div>
 
@@ -340,99 +329,142 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 <script src="assets/three.min.js"></script>
 <script>
 {
-  const hero = document.getElementById('hero'), box = document.getElementById('flow');
+  const box = document.getElementById('scene');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ok = false;
   try { ok = !!window.THREE && !!document.createElement('canvas').getContext('webgl'); } catch (e) {}
   if (ok) {
-    hero.classList.add('live');
     const T = THREE;
-    const C = { ink: 0x231F20, blue: 0x1B9BD1, n150: 0xECE6E7, n200: 0xDBD6D7, n300: 0xC1BCBD, n500: 0x878283, n700: 0x4B4647 };
+    const C = { ink: 0x231F20, blue: 0x1B9BD1, n400: 0xA29D9E, n500: 0x878283 };
+    const DPR = Math.min(devicePixelRatio || 1, 2);
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    box.prepend(renderer.domElement);
+    renderer.setPixelRatio(DPR);
+    box.appendChild(renderer.domElement);
     const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(28, 3, 0.1, 100);
+    const camera = new T.PerspectiveCamera(30, 1, 0.1, 100);
+    const world = new T.Group(); scene.add(world);
 
-    // stations — hairline circles the work passes through
-    const L = 16, X0 = -L / 2;
-    const gates = [{ x: -2.4, name: 'Review' }, { x: 0.4, name: 'Fix' }, { x: 3.2, name: 'Run' }];
-    const circle = (r, color) => {
-      const pts = [];
-      for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2; pts.push(0, Math.cos(a) * r, Math.sin(a) * r); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-      return new T.Line(g, new T.LineBasicMaterial({ color }));
-    };
-    gates.forEach((g, i) => {
-      const ring = circle(1.15, i === 2 ? C.blue : C.ink); ring.position.set(g.x, 0.35, 0); scene.add(ring);
-      g.tag = document.createElement('span'); g.tag.className = 'tag'; g.tag.textContent = g.name; box.appendChild(g.tag);
-      g.anchor = new T.Vector3(g.x, -1.15, 0);
-    });
-    // the line the work travels along
-    const track = new T.BufferGeometry().setFromPoints([new T.Vector3(X0, -0.8, 0), new T.Vector3(-X0, -0.8, 0)]);
-    scene.add(new T.Line(track, new T.LineBasicMaterial({ color: C.n300 })));
-
-    // pieces of work
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    const box3 = new T.BoxGeometry(0.42, 0.42, 0.42), edges = new T.EdgesGeometry(box3);
-    const N = 34, pieces = [];
-    const cFill = [new T.Color(C.n150), new T.Color(0xFFFFFF)], cEdge = [new T.Color(C.n500), new T.Color(C.ink)];
-    const cInk = new T.Color(C.ink), cEdge2 = new T.Color(C.n700);
-    for (let i = 0; i < N; i++) {
-      const fill = new T.MeshBasicMaterial({ color: C.n150 });
-      const line = new T.LineBasicMaterial({ color: C.n500 });
-      const m = new T.Mesh(box3, fill); m.add(new T.LineSegments(edges, line));
-      scene.add(m);
-      pieces.push({ m, fill, line, u: i / N,
-        jx: rnd(-0.35, 0.35), jy: rnd(-0.75, 1.5), jz: rnd(-1.1, 1.1),
-        rx: rnd(-1.4, 1.4), ry: rnd(-1.4, 1.4), rz: rnd(-1.4, 1.4), s: rnd(0.55, 1.45), spin: rnd(-0.6, 0.6) });
-    }
+    let seed = 11; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
     const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const lerp = (a, b, k) => a + (b - a) * k;
 
-    let tx = 0, cx = 0;
-    addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - 0.5) * 0.6; }, { passive: true });
-    const v = new T.Vector3();
-    const size = () => {
-      const w = box.clientWidth, h = box.clientHeight;
-      renderer.setSize(w, h, false); camera.aspect = w / h;
-      camera.fov = w < 700 ? 24 : 19; camera.updateProjectionMatrix();
+    // One object, three passes. Each pass has its own tangle, its own ordered form,
+    // its own way of being drawn, and its own vantage point.
+    //   pass 0: from above, drawn as dots  -> flat concentric rings
+    //   pass 1: from the side, drawn as threads -> the same lines of latitude = a striped globe
+    //   pass 2: from three-quarters, threads + beads -> one continuous spiral winding the globe
+    const R = 1.7, NT = 15, NP = 160, MID = (NT - 1) / 2;
+    const passes = [
+      { el: 1.52, az: 0.0, dots: 1, lines: 0, scatter: 1 },
+      { el: 0.10, az: 0.6, dots: 0, lines: 1, scatter: 0 },
+      { el: 0.62, az: 2.2, dots: 0, lines: 1, scatter: 0 }
+    ];
+    const latOf = i => lerp(-1.22, 1.22, i / (NT - 1));
+    const orderFor = (p, i, j) => {
+      const u = j / (NP - 1);
+      if (p === 0) {                     // flat concentric rings, read from above
+        const rr = lerp(0.3, 2.3, i / (NT - 1)), a = u * Math.PI * 2 + i * 0.7;
+        return [Math.cos(a) * rr, 0, Math.sin(a) * rr];
+      }
+      if (p === 1) {                     // a line of latitude
+        const lat = latOf(i), a = u * Math.PI * 2, r = Math.cos(lat) * R;
+        return [Math.cos(a) * r, Math.sin(lat) * R, Math.sin(a) * r];
+      }
+      // a single spiral, pole to pole: thread i carries one turn of it
+      const s = (i + u) / NT, lat = lerp(-1.32, 1.32, s), a = (i + u) * Math.PI * 2;
+      return [Math.cos(a) * Math.cos(lat) * R, Math.sin(lat) * R, Math.sin(a) * Math.cos(lat) * R];
     };
-    const ro = new ResizeObserver(() => { size(); if (still) draw(9000); }); ro.observe(box);
+    const tangle = () => {
+      const f = Array.from({ length: 6 }, (_, k) => k < 3 ? rnd(1, 3) : rnd(2, 5)), ph = Array.from({ length: 6 }, () => rnd(0, 6.28));
+      return j => {
+        const a = j / (NP - 1) * Math.PI * 2;
+        return [1.3 * Math.sin(f[0] * a + ph[0]) + 0.45 * Math.sin(f[3] * a + ph[3]),
+                1.2 * Math.sin(f[1] * a + ph[1]) + 0.4 * Math.sin(f[4] * a + ph[4]),
+                1.3 * Math.sin(f[2] * a + ph[2]) + 0.45 * Math.sin(f[5] * a + ph[5])];
+      };
+    };
+
+    const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill(); return new T.CanvasTexture(c); })();
+
+    const threads = [];
+    for (let i = 0; i < NT; i++) {
+      const color = i === MID ? C.blue : [C.ink, C.n500, C.n400][i % 3];
+      const order = [0, 1, 2].map(p => { const a = new Float32Array(NP * 3); for (let j = 0; j < NP; j++) a.set(orderFor(p, i, j), j * 3); return a; });
+      const chaos = [0, 1, 2].map(() => { const f = tangle(), a = new Float32Array(NP * 3); for (let j = 0; j < NP; j++) a.set(f(j), j * 3); return a; });
+      const pos = new Float32Array(NP * 3);
+      const lgeo = new T.BufferGeometry(); lgeo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      const lmat = new T.LineBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false });
+      world.add(new T.Line(lgeo, lmat));
+      // dots: count follows the ring's size, so spacing looks even from above
+      const n = Math.round(40 + 340 * (i / (NT - 1)));
+      const idx = Array.from({ length: n }, (_, k) => Math.round(k / n * (NP - 1)));
+      const jit = Float32Array.from({ length: n * 3 }, () => rnd(-1, 1));
+      const dpos = new Float32Array(n * 3);
+      const dgeo = new T.BufferGeometry(); dgeo.setAttribute('position', new T.BufferAttribute(dpos, 3));
+      const dmat = new T.PointsMaterial({ color, size: 1, transparent: true, depthWrite: false, sizeAttenuation: false });
+      world.add(new T.Points(dgeo, dmat));
+      threads.push({ order, chaos, pos, lgeo, lmat, idx, jit, dpos, dgeo, dmat, delay: Math.abs(i - MID) / MID * 0.3 });
+    }
+
+    const CYCLE = 15, P = passes.length;
+    const st = t => {
+      const n = Math.floor(t / CYCLE), c = t - n * CYCLE, cur = ((n % P) + P) % P, nxt = (cur + 1) % P, prv = (cur + P - 1) % P;
+      let k; // 0 chaos .. 1 order
+      if (c < 2.5) k = 0; else if (c < 7) k = (c - 2.5) / 4.5; else if (c < 11.5) k = 1; else k = 1 - (c - 11.5) / 3.5;
+      // which tangle we are leaving or arriving from
+      const chaosIdx = c >= 11.5 ? nxt : cur;
+      // drawing style and camera blend across the cycle boundary, while everything is loose
+      let sA = cur, sB = cur, sk = 0;
+      if (c >= 12) { sB = nxt; sk = sm((c - 12) / 4.5); } else if (c < 1.5) { sA = prv; sk = sm((c + 3) / 4.5); }
+      let vA = cur, vB = cur, vk = 0;
+      if (c >= 11.5) { vB = nxt; vk = ease((c - 11.5) / 6); } else if (c < 2.5) { vA = prv; vk = ease((c + 3.5) / 6); }
+      return { k, cur, chaosIdx, sA, sB, sk, vA, vB, vk };
+    };
+    const mix = (a, b, f, k) => lerp(passes[a][f], passes[b][f], k);
+
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    box.addEventListener('pointermove', e => { const b = box.getBoundingClientRect(); tx = ((e.clientX - b.left) / b.width - 0.5) * 0.35; ty = ((e.clientY - b.top) / b.height - 0.5) * 0.25; });
+    box.addEventListener('pointerleave', () => { tx = ty = 0; });
+
+    const size = () => { const w = box.clientWidth; renderer.setSize(w, w, false); camera.aspect = 1; camera.updateProjectionMatrix(); };
+    const ro = new ResizeObserver(() => { size(); if (still) draw(CYCLE + 9); }); ro.observe(box);
     size();
     let visible = true;
     const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(box);
 
-    function draw(ms) {
-      const t = ms / 1000;
-      cx += (tx - cx) * 0.05;
-      camera.position.set(-5.5 + cx * 4, 3.2, 16.5); camera.lookAt(0.3 + cx, 0.1, 0);
-      for (const p of pieces) {
-        const x = X0 + ((p.u * L + t * 0.55) % L);
-        // 1 = scattered (before Review), 0 = ordered (after Run)
-        const c = 1 - sm((x - gates[0].x + 0.4) / (gates[1].x - gates[0].x + 0.4));
-        const run = sm((x - gates[2].x) / 0.7);
-        const wob = c * Math.sin(t * 0.9 + p.u * 20) * 0.12;
-        p.m.position.set(x + p.jx * c, -0.59 + (p.jy + wob) * c, p.jz * c);
-        p.m.rotation.set((p.rx + t * p.spin) * c, (p.ry + t * p.spin) * c, p.rz * c);
-        p.m.scale.setScalar(1 + (p.s - 1) * c);
-        const k = 1 - c;
-        p.fill.color.copy(cFill[0]).lerp(cFill[1], k).lerp(cInk, run);
-        p.line.color.copy(cEdge[0]).lerp(cEdge[1], k).lerp(cEdge2, run);
-        // fade in at the left edge, out at the right, so the loop has no seam
-        const edge = Math.min(1, (x - X0) / 1.2, (-X0 - x) / 1.2);
-        p.m.visible = edge > 0.05;
+    function draw(t) {
+      const s = st(t), wob = 1 - s.k;
+      const dotsA = mix(s.sA, s.sB, 'dots', s.sk), linesA = mix(s.sA, s.sB, 'lines', s.sk), scatter = mix(s.sA, s.sB, 'scatter', s.sk);
+      for (const th of threads) {
+        const kk = sm((s.k - th.delay) / 0.7), O = th.order[s.cur], Ch = th.chaos[s.chaosIdx], p = th.pos;
+        for (let j = 0; j < p.length; j += 3) {
+          const w = Math.sin(t * 0.5 + j * 0.02) * 0.08 * wob;
+          p[j] = lerp(Ch[j] + w, O[j], kk); p[j + 1] = lerp(Ch[j + 1] - w, O[j + 1], kk); p[j + 2] = lerp(Ch[j + 2] + w, O[j + 2], kk);
+        }
+        th.lgeo.attributes.position.needsUpdate = true;
+        // dots ride the thread; in the dot pass they are also flung wide while loose
+        const fling = scatter * (1 - kk) * 0.7;
+        for (let d = 0; d < th.idx.length; d++) {
+          const v = th.idx[d] * 3, q = d * 3;
+          th.dpos[q] = p[v] + th.jit[q] * fling; th.dpos[q + 1] = p[v + 1] + th.jit[q + 1] * fling; th.dpos[q + 2] = p[v + 2] + th.jit[q + 2] * fling;
+        }
+        th.dgeo.attributes.position.needsUpdate = true;
+        th.lmat.opacity = linesA; th.lmat.visible = linesA > 0.01;
+        th.dmat.opacity = dotsA; th.dmat.visible = dotsA > 0.01;
       }
+      world.rotation.y = t * 0.04;
+      cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
+      const el = Math.max(0.05, Math.min(1.53, mix(s.vA, s.vB, 'el', s.vk) + cy)), az = mix(s.vA, s.vB, 'az', s.vk) + cx;
+      const D = 11.5;
+      camera.position.set(Math.cos(el) * Math.sin(az) * D, Math.sin(el) * D, Math.cos(el) * Math.cos(az) * D);
+      camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
-      const w = box.clientWidth, h = box.clientHeight;
-      for (const g of gates) {
-        v.copy(g.anchor).project(camera);
-        g.tag.style.left = ((v.x + 1) / 2 * w) + 'px';
-        g.tag.style.top = ((1 - v.y) / 2 * h) + 'px';
-      }
     }
-    let t0 = performance.now();
-    function loop(now) { if (visible) draw(now - t0 + 9000); requestAnimationFrame(loop); }
-    if (still) draw(9000); else requestAnimationFrame(loop);
+    const t0 = performance.now();
+    function loop(now) { if (visible && !document.hidden) draw((now - t0) / 1000 + 1.5); requestAnimationFrame(loop); }
+    if (still) draw(CYCLE + 9); else requestAnimationFrame(loop);
+    box.classList.add('live');
   }
 }
 </script>
