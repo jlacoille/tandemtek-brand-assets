@@ -114,11 +114,48 @@ section{padding:96px 0;border-top:1px solid var(--tt-rule)}
 .contact h2,.contact h3{color:var(--tt-paper)}
 .contact .eyebrow{color:var(--tt-n400)}
 .contact p{color:var(--tt-n300)}
-.contact a.mail{color:#18BCFE;font-weight:200;font-size:clamp(26px,3.4vw,38px);text-decoration:none;border-bottom:1px solid var(--tt-n700)}
+.contact a.mail{color:#18BCFE;font-weight:300;font-size:18px;text-decoration:none;border-bottom:1px solid var(--tt-n700)}
 .contact a.mail:hover{border-color:#18BCFE}
-.contact .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:64px;align-items:end}
-.contact ul{list-style:none;padding:0;margin:0}
-.contact li{padding:12px 0;border-top:1px solid var(--tt-n700);color:var(--tt-n300);font-size:16px}
+.contact .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:start}
+
+/* icons */
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ic circle[r=".6"],.ic circle[r=".7"]{fill:currentColor;stroke:none}
+.card-top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.card-top .kind{margin:0!important}
+.ic-card{width:44px;height:44px;padding:8px;border:1px solid var(--tt-hair);border-radius:50%;color:var(--tt-ink);box-sizing:border-box}
+.band .ic-card{color:var(--tt-paper);border-color:rgba(244,244,243,.2)}
+.step .num .ic{width:24px;height:24px}
+.step .stepno{font-family:var(--tt-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tt-n600);margin:0 0 8px}
+/* contact */
+.reach{list-style:none;padding:0;margin:40px 0 0}
+.reach li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--tt-n700);color:var(--tt-n300);font-size:16px}
+.reach .ic{color:var(--tt-n400)}
+.cform{background:var(--tt-n800);border:1px solid rgba(244,244,243,.14);border-radius:var(--tt-radius);padding:32px}
+.cform .row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{margin-bottom:20px}
+.field label{display:block;font-family:var(--tt-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tt-n300);margin-bottom:8px}
+.field .opt{color:var(--tt-n500);text-transform:none;letter-spacing:0}
+.field input,.field select,.field textarea{width:100%;min-height:44px;background:var(--tt-ink);color:var(--tt-paper);border:1px solid var(--tt-n600);border-radius:8px;padding:8px 12px;font:inherit;font-size:16px;line-height:1.5}
+.field textarea{resize:vertical;min-height:132px}
+.field select{appearance:none;padding-right:40px;cursor:pointer}
+.selwrap{position:relative}
+.selwrap .ic{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%) rotate(90deg);color:var(--tt-n300);pointer-events:none}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #18BCFE;outline-offset:1px;border-color:transparent}
+.field [aria-invalid="true"]{border-color:#EF4D45}
+.err{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:15px;color:var(--tt-paper)!important}
+.err .ic{width:18px;height:18px;color:#EF4D45;margin-top:3px}
+.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:8px}
+.btn-send{display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:0}
+.btn-send .ic{width:18px;height:18px}
+.fine{font-size:14px;margin:0;flex:1;min-width:200px}
+.done{display:flex;gap:12px;margin-top:24px;padding-top:24px;border-top:1px solid var(--tt-n700)}
+.done[hidden],.err[hidden]{display:none}
+.done .ic{color:var(--tt-good);width:28px;height:28px}
+.done-h{color:var(--tt-paper)!important;margin:0 0 8px}
+.done p{font-size:16px;margin:0}
+.addr{font-family:var(--tt-mono);font-size:15px;color:var(--tt-paper)}
+@media (max-width:860px){.cform .row2{grid-template-columns:1fr;gap:0}.cform{padding:24px}}
 
 footer{background:var(--tt-ink);color:var(--tt-n400);border-top:1px solid var(--tt-n700)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:32px;padding-bottom:32px;flex-wrap:wrap}
@@ -137,6 +174,27 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- TandemTek mini icons · 24×24 · 1.25 hairline · round ends · drawn on circles where it fits -->
+  <symbol id="i-review" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2L20.5 20.5"/><path d="M7.5 10.5h6"/></symbol>
+  <symbol id="i-records" viewBox="0 0 24 24"><ellipse cx="8" cy="6" rx="5" ry="2"/><path d="M3 6v11c0 1.1 2.2 2 5 2s5-.9 5-2V6"/><path d="M3 11.5c0 1.1 2.2 2 5 2s5-.9 5-2"/><path d="M15.5 12h6"/><path d="M19 9.5l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-week" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.25" r="2"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M19.6 12a7.6 7.6 0 1 1-2.2-5.4"/><path d="M17.8 2.9v3.9h-3.9"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-letter" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.6 6.5L12 13l8.4-6.5"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8.5h18"/><circle cx="5.75" cy="6.25" r=".6"/><circle cx="7.85" cy="6.25" r=".6"/><path d="M7 13h6M7 16h10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.3-3 7.6-7 9.5-4-1.9-7-5.2-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V4.9c0-.8.6-1.4 1.4-1.4h7.7l8.4 8.4-9.1 9.1z"/><circle cx="8.3" cy="8.3" r="1.6"/></symbol>
+  <symbol id="i-charity" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.4c0 5.4-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><rect x="3.5" y="13" width="7.5" height="7.5" rx=".8"/><rect x="13" y="13" width="7.5" height="7.5" rx=".8"/><rect x="8.25" y="3.5" width="7.5" height="7.5" rx=".8"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.75"/><path d="M6 6l3.35 3.35M18 6l-3.35 3.35M6 18l3.35-3.35M18 18l-3.35-3.35"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><path d="M3.5 12h17"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 20l1.3-3.7C4.4 15 3.5 13.1 3.5 11c0-3.9 3.8-7 8.5-7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r=".7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M14 7l5 5-5 5"/></symbol>
+</svg>
 
 <header class="top">
   <div class="wrap">
@@ -177,25 +235,25 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     </div>
     <div class="grid grid-2">
       <article class="card offer">
-        <p class="kind">Start here</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-review"/></svg><p class="kind">Start here</p></div>
         <h3>Operations review</h3>
         <p>Two weeks inside how your work actually moves, then a written answer: what is breaking, what it is costing you, and the three things to fix first.</p>
         <div class="meta"><span class="price">$2,500</span><span class="when">Two weeks · fixed price</span></div>
       </article>
       <article class="card offer">
-        <p class="kind">Customer records</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-records"/></svg><p class="kind">Customer records</p></div>
         <h3>CRM move or clean-up</h3>
         <p>Getting your customer records out of the old system and into the new one without losing the history — and without the mess coming back six months later.</p>
         <div class="meta"><span class="price">from $6,000</span><span class="when">Four to eight weeks · fixed scope</span></div>
       </article>
       <article class="card offer">
-        <p class="kind">Ongoing</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-week"/></svg><p class="kind">Ongoing</p></div>
         <h3>Operations help, one day a week</h3>
         <p>A senior operations person on your team without the salary. Pipeline and forecasting, processes that hold, and the weekly habits that stop things slipping.</p>
         <div class="meta"><span class="price">$4,500 / month</span><span class="when">Three months minimum</span></div>
       </article>
       <article class="card offer">
-        <p class="kind">Automation</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-auto"/></svg><p class="kind">Automation</p></div>
         <h3>A back office that runs itself</h3>
         <p>The reporting nobody has time to do: a daily brief before you open your laptop, a weekly read on what is slipping, and checks that your records are still true. Built on what you already use.</p>
         <div class="meta"><span class="price">from $8,000</span><span class="when">Three to six weeks</span></div>
@@ -214,7 +272,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     </div>
     <div class="grid grid-2">
       <article class="card">
-        <p class="kind">Product · Mail</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-letter"/></svg><p class="kind">Product · Mail</p></div>
         <h3>GoLetter</h3>
         <p>Write one letter, give GoLetter your list of names and addresses, and it fills in each copy, prints it and mails it. No printer, no envelopes, no trip to the post office.</p>
         <ul class="facts">
@@ -228,7 +286,7 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
         </div>
       </article>
       <article class="card">
-        <p class="kind">Service · Websites</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-web"/></svg><p class="kind">Service · Websites</p></div>
         <h3>Website Factory</h3>
         <p>For shoreline trades and home-service businesses that don't have a website yet. We build you a draft site before you've spent a cent, so you can see exactly what you'd get.</p>
         <ul class="facts">
@@ -254,19 +312,19 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     </div>
     <div class="grid grid-3">
       <article class="card">
-        <p class="kind">Manufacturing · Compliance</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-shield"/></svg><p class="kind">Manufacturing · Compliance</p></div>
         <h3>Export compliance portal</h3>
         <p>A portal that brings a manufacturer's export compliance work into one place — built for data controlled by export law, so it runs in its own separate, locked-down environment.</p>
         <div class="meta"><span class="status building">In progress</span></div>
       </article>
       <article class="card">
-        <p class="kind">Retail · Pricing</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-tag"/></svg><p class="kind">Retail · Pricing</p></div>
         <h3>Consignment pricing tool</h3>
         <p>Prices each item that comes through the door against the shop's own pricing guide, then builds the upload file for their store software.</p>
         <div class="meta"><span class="status done">Built</span></div>
       </article>
       <article class="card">
-        <p class="kind">Nonprofit · Setup</p>
+        <div class="card-top"><svg class="ic ic-card" aria-hidden="true"><use href="#i-charity"/></svg><p class="kind">Nonprofit · Setup</p></div>
         <h3>US charity setup</h3>
         <p>Setting up a US charity for an overseas nonprofit so American donors can give and get a tax deduction — the paperwork, the structure and the plan to be ready by a fixed date.</p>
         <div class="meta"><span class="status building">In progress</span></div>
@@ -284,17 +342,17 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     </div>
     <div class="grid grid-3 steps">
       <div class="step">
-        <div class="num" aria-hidden="true">01</div>
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-scope"/></svg></div><p class="stepno">Step 01</p>
         <h3>Scope it plainly</h3>
         <p>We write down what it will do, what it won't, what it costs to build and what it costs to keep running — in words you can repeat to your boss.</p>
       </div>
       <div class="step">
-        <div class="num" aria-hidden="true">02</div>
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg></div><p class="stepno">Step 02</p>
         <h3>Build the real thing</h3>
         <p>You see working software early, on your own data, rather than slides about software. Changes are cheap while it's being built, so we show you often.</p>
       </div>
       <div class="step">
-        <div class="num" aria-hidden="true">03</div>
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-ring"/></svg></div><p class="stepno">Step 03</p>
         <h3>Plan for the bad day</h3>
         <p>Before anything goes live we agree what happens when it breaks: who notices, who fixes it and how fast. Then we hand it over with the notes to prove it.</p>
       </div>
@@ -304,16 +362,61 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
 
 <section id="contact" class="contact">
   <div class="wrap">
-    <div>
+    <div class="contact-intro">
       <p class="eyebrow">Get in touch</p>
       <h2>Got a job that software should be doing?</h2>
       <p>Tell us what's eating your team's time. We'll tell you straight whether we can fix it, roughly what it costs, and whether it's worth doing at all.</p>
-      <p style="margin-top:32px"><a class="mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+      <ul class="reach">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-letter"/></svg><a class="mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Based in Guilford, Connecticut</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Clients in the US and the UK</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>First conversation is free — half an hour, no pitch</span></li>
+      </ul>
     </div>
-    <ul>
-      <li>Based in Guilford, Connecticut</li>
-      <li>Clients in the US and the UK</li>
-          </ul>
+    <form class="cform" id="cform" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+          <p class="err" id="e-name" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Tell us what to call you.</span></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+          <p class="err" id="e-email" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Enter an email we can reply to.</span></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-company">Company <span class="opt">optional</span></label>
+        <input id="f-company" name="company" type="text" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label for="f-topic">What's it about</label>
+        <div class="selwrap"><select id="f-topic" name="topic">
+          <option>Not sure yet</option>
+          <option>Operations review</option>
+          <option>CRM move or clean-up</option>
+          <option>Operations help, one day a week</option>
+          <option>Automation</option>
+          <option>GoLetter</option>
+          <option>Website Factory</option>
+        </select><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+      </div>
+      <div class="field">
+        <label for="f-msg">What's eating your team's time?</label>
+        <textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea>
+        <p class="err" id="e-msg" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>A sentence or two is plenty — what's the job?</span></p>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary btn-send">Send message <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <p class="fine">Opens your own email app with this filled in. Nothing is sent until you press send there.</p>
+      </div>
+      <div class="done" id="cdone" hidden role="status">
+        <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+        <div><p class="done-h">Your email app should have opened with the message ready.</p>
+        <p>Press send there and it reaches us. If nothing opened, write to <span class="addr">{{EMAIL}}</span> directly.</p></div>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -525,6 +628,23 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
     box.classList.add('live');
   }
 }
+</script>
+<script>
+(function(){
+  var f=document.getElementById('cform'); if(!f) return; var E=f.elements;
+  var to='{{EMAIL}}', done=document.getElementById('cdone');
+  function chk(el,id,ok){var e=document.getElementById(id); el.setAttribute('aria-invalid',ok?'false':'true'); e.hidden=ok; return ok;}
+  function v(){var n=E.name, em=E.email, m=E.message, ok=true, first=null;
+    [[n,'e-name',n.value.trim().length>0],[em,'e-email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())],[m,'e-msg',m.value.trim().length>0]]
+    .forEach(function(x){if(!chk(x[0],x[1],x[2])){ok=false; if(!first) first=x[0];}}); if(first) first.focus(); return ok;}
+  ['name','email','message'].forEach(function(k){E[k].addEventListener('input',function(){if(E[k].getAttribute('aria-invalid')==='true') v();});});
+  f.addEventListener('submit',function(ev){ev.preventDefault(); if(!v()) return;
+    var c=E.company.value.trim(), t=E.topic.value;
+    var subj='Website enquiry: '+t+(c?' ('+c+')':'');
+    var body=E.message.value.trim()+'\n\n—\n'+E.name.value.trim()+(c?'\n'+c:'')+'\n'+E.email.value.trim();
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    done.hidden=false;});
+})();
 </script>
 </body>
 </html>
