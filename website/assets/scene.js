@@ -114,6 +114,12 @@
     return 0;
   }
 
+  // how far the dots have drifted off their lines of sight: none while the mark is showing
+  function wander(t) {
+    if (t < 45.5) return ramp(t, 3, 5.5);
+    return 1 - ramp(t, 45.5, 50.5);
+  }
+
   // ---- threads
   var threads = [];
   for (var i = 0; i < NT; i++) {
@@ -152,15 +158,21 @@
   function aim(cam, el, az) { cam.position.set(Math.cos(el) * Math.sin(az) * D, Math.sin(el) * D, Math.cos(el) * Math.cos(az) * D); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); }
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
-  var anam = new Float32Array(ND * 3), dcol = new Float32Array(ND * 3), lcol = new Float32Array(ND * 3), tcol = new Float32Array(ND * 3);
+  var anam = new Float32Array(ND * 3), drift = new Float32Array(ND * 3), dcol = new Float32Array(ND * 3), lcol = new Float32Array(ND * 3), tcol = new Float32Array(ND * 3);
   var dth = new Uint8Array(ND), darc = new Float32Array(ND), dlag = new Float32Array(ND), doff = new Float32Array(ND * 3);
   var v = new T.Vector3(), d = 0;
   threads.forEach(function (th, ti) {
     for (var m = 0; m < th.n; m++, d++) {
       var L = logo[d % logo.length];
       v.set(L[0] * LOGO_SCALE, L[1] * LOGO_SCALE, 0.5).unproject(cam0).sub(cam0.position).normalize();
-      var depth = D + rnd(-2.3, 2.3);
-      anam[d * 3] = cam0.position.x + v.x * depth; anam[d * 3 + 1] = cam0.position.y + v.y * depth; anam[d * 3 + 2] = cam0.position.z + v.z * depth;
+      // anywhere along the stretch of that sight line that passes through a ball round the
+      // middle, so from any other angle the dots fill a round, random cloud rather than a slab
+      var cp = cam0.position, bq = cp.x * v.x + cp.y * v.y + cp.z * v.z, disc = Math.sqrt(Math.max(0, bq * bq - (cp.lengthSq() - 2.45 * 2.45)));
+      var depth = lerp(-bq - disc, -bq + disc, rnd());
+      anam[d * 3] = cp.x + v.x * depth; anam[d * 3 + 1] = cp.y + v.y * depth; anam[d * 3 + 2] = cp.z + v.z * depth;
+      // and a drift of its own, which only starts once the view has left the mark's angle
+      var u1 = rnd(-1, 1), th1 = rnd(0, TAU), rr1 = Math.sqrt(1 - u1 * u1), mag = rnd(0.25, 1.05);
+      drift[d * 3] = rr1 * Math.cos(th1) * mag; drift[d * 3 + 1] = u1 * mag; drift[d * 3 + 2] = rr1 * Math.sin(th1) * mag;
       var c = L[2] ? BLUE : INK;
       lcol[d * 3] = c.r; lcol[d * 3 + 1] = c.g; lcol[d * 3 + 2] = c.b;
       tcol[d * 3] = th.col.r; tcol[d * 3 + 1] = th.col.g; tcol[d * 3 + 2] = th.col.b;
@@ -252,10 +264,10 @@
 
     dots.visible = !solid;
     if (!solid) {
-      var cr = Math.cos(rot), sr = Math.sin(rot);
+      var cr = Math.cos(rot), sr = Math.sin(rot), Wd = wander(t);
       for (var dd = 0; dd < ND; dd++) {
         var o = dd * 3, g = sm((G - dlag[dd]) / 0.55);
-        var ax = anam[o], ay = anam[o + 1], az2 = anam[o + 2];
+        var ax = anam[o] + drift[o] * Wd, ay = anam[o + 1] + drift[o + 1] * Wd, az2 = anam[o + 2] + drift[o + 2] * Wd;
         var lx = ax * cr - az2 * sr, lz = ax * sr + az2 * cr;   // the mark is fixed to the camera, not to the turning world
         along(threads[dth[dd]], darc[dd], tmp3, 0);
         var x = lerp(lx, tmp3[0], g), y = lerp(ay, tmp3[1], g), z = lerp(lz, tmp3[2], g);
