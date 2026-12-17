@@ -266,7 +266,8 @@
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
-    grel[g] = SAND0 + rnd(0, 0.05);   // the bottom drops out: every grain lets go at once gflag[g] = rnd(0, 0.8);
+    grel[g] = SAND0 + rnd(0, 0.05);   // the bottom drops out: every grain lets go at once
+    gflag[g] = rnd(0, 0.8);
     if (g >= ND) {
       // the extra grains (the ones that made the knot look solid) land exactly on top of one
       // of the main grains and follow it from then on: sand piling up, so the ground shows
@@ -276,6 +277,18 @@
     }
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
     gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = STR * (WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7)) - ab[tg * 2 + 1];
+  }
+  // how each landing spot is reached: the grain hits the ground a little short of it, bounces
+  // (each bounce lower) and rolls the rest of the way, slowing to a stop. Pool grains share
+  // their slot's roll, so they still pile up on the same spot. A hash, not rnd(), so the rest
+  // of the scene's random draws are unchanged.
+  function hsh(n) { var q = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return q - Math.floor(q); }
+  var groll = new Float32Array(NG * 2), gtr = new Float32Array(NG), gres = new Float32Array(NG);
+  for (g = 0; g < NG; g++) {
+    if (g >= ND) { var tw2 = gt[g]; groll[g * 2] = groll[tw2 * 2]; groll[g * 2 + 1] = groll[tw2 * 2 + 1]; gtr[g] = gtr[tw2]; gres[g] = gres[tw2]; continue; }
+    var ra = hsh(g * 3 + 1) * TAU, rd = 0.12 + 0.6 * Math.pow(hsh(g * 3 + 2), 1.6);
+    groll[g * 2] = Math.cos(ra) * rd; groll[g * 2 + 1] = Math.sin(ra) * rd;
+    gtr[g] = 0.55 + 0.75 * hsh(g * 3 + 3); gres[g] = 0.38 + 0.2 * hsh(g * 7 + 5);
   }
   var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
   var ggeo = new T.BufferGeometry();
@@ -378,7 +391,7 @@
       } else {
         var la = ab[t2] + gland[o2], lb = ab[t2 + 1] + gland[o2 + 1];
         var fx = fX.x * la + fY.x * lb, fz = fX.z * la + fY.z * lb;
-        if (tau > 1) { x = fx; y = FLOOR; z = fz; }
+        if (tau > 2.6) { x = fx; y = FLOOR; z = fz; }
         else {
           along(threads[gth[g]], gs[g], tmp3, 0);
           var y0 = tmp3[1];
@@ -387,10 +400,25 @@
           var x0 = tmp3[0] * c0 + tmp3[2] * s0, z0 = -tmp3[0] * s0 + tmp3[2] * c0;
           if (tau <= 0) { x = x0; y = y0; z = z0; }
           else {
-            // it falls, gathering speed, in a straight line to its spot on the ground, and stays there
-            y = Math.max(FLOOR, y0 - 0.5 * GRAV * tau * tau);
-            var k = (y0 - y) / Math.max(0.001, y0 - FLOOR);
-            x = lerp(x0, fx, k); z = lerp(z0, fz, k);
+            // it falls, gathering speed, in a straight line to a point a little short of its spot,
+            // then bounces (each bounce lower) and rolls the rest of the way, slowing to a stop
+            var rx = groll[o2], rz = groll[o2 + 1], ix = fx - rx, iz = fz - rz;
+            var tl = Math.sqrt(2 * Math.max(0, y0 - FLOOR) / GRAV);
+            if (tau < tl) {
+              y = y0 - 0.5 * GRAV * tau * tau;
+              var k = (y0 - y) / Math.max(0.001, y0 - FLOOR);
+              x = lerp(x0, ix, k); z = lerp(z0, iz, k);
+            } else {
+              var u = tau - tl, tr = gtr[sl], q = Math.min(1, u / tr), rr = 1 - (1 - q) * (1 - q);
+              x = ix + rx * rr; z = iz + rz * rr; y = FLOOR;
+              // bounces: each leaves at e times the speed it arrived with
+              var vb = GRAV * tl * gres[sl], ub = u;
+              for (var nb = 0; nb < 3 && vb > 0.05; nb++) {
+                var db = 2 * vb / GRAV;
+                if (ub < db) { y = FLOOR + vb * ub - 0.5 * GRAV * ub * ub; break; }
+                ub -= db; vb *= gres[sl];
+              }
+            }
           }
         }
       }
@@ -415,7 +443,7 @@
     // first the view widens and tilts down so the whole fall is in shot; once the sand has
     // landed the camera moves in close and low with a wide lens, so the near letters loom and
     // the far ones shrink away; it all eases back as the floor tips up into the mark
-    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 38.4, 39.8) - back, zB = ramp(t, Z0, Z1) - back;
+    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 37.0, 39.8) - back, zB = ramp(t, Z0, Z1) - back;
     aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
     var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
