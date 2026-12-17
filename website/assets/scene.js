@@ -255,13 +255,15 @@
   // are made of grains that land inside the word and pull out of it as the floor tips up
   var WCUT = -0.11 * LOGO_SCALE * HW, word = [];
   for (var w = 0; w < ND; w++) if (!dcirc[w] && ab[w * 2 + 1] > WCUT) word.push(w);
-  function jit() { return (rnd() + rnd() + rnd() - 1.5) * 0.1; }
+  // the word lands loose: most grains near their letter, a good share blown well wide
+  // (a little less spread up-and-down, since the floor is seen at a slant)
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.25 ? 0.55 : 0.09) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
     grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
-    gland[g * 2] = ab[lw * 2] + jit() - ab[tg * 2]; gland[g * 2 + 1] = ab[lw * 2 + 1] + jit() - ab[tg * 2 + 1];
+    gland[g * 2] = ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = ab[lw * 2 + 1] + jit(0.7) - ab[tg * 2 + 1];
   }
   var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
   var ggeo = new T.BufferGeometry();
@@ -313,6 +315,9 @@
     qNow.copy(qFloor).slerp(qFace, f);
     pX.set(1, 0, 0).applyQuaternion(qNow); pY.set(0, 1, 0).applyQuaternion(qNow);
     var oy = lerp(FLOOR, 0, f), cr = Math.cos(rot), sr = Math.sin(rot), flip = t > FLIP0;
+    // grains are lighter while loose on the floor, so the piled-up word reads as sand, not ink;
+    // they are back to full strength by the time they sit exactly on the mark
+    grains.material.opacity = lerp(1, 0.45, ramp(t, SAND0, SAND0 + 2)) + 0.55 * ramp(t, FLIP0 + 0.5, FLIP1);
     for (var g = 0; g < NG; g++) {
       var o = g * 3, o2 = g * 2, tg = gt[g], t2 = tg * 2, tau = t - grel[g], x, y, z, m = 0;
       if (flip) {
