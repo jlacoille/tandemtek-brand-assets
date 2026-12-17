@@ -433,6 +433,12 @@ footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
   </div>
 </footer>
 
+<script>
+// a refresh starts at the top, not wherever the visitor had scrolled to; a link to a
+// section (#contact etc.) still goes to that section
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+if(!location.hash) window.scrollTo(0,0);
+</script>
 <script src="assets/three.min.js"></script>
 <script src="assets/scene.js"></script>
 <script>
