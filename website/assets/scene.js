@@ -45,7 +45,7 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 41.6, Z1 = 44.2, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 40.9, Z1 = 43.8, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
@@ -208,7 +208,7 @@
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
   // the floor the sand lands on, and the flat face of the mark it tips up into
-  var SAND0 = 39.6, FLOOR = -1.75, GRAV = 26.0, HOVER = 0.8, FLIP0 = 45.3, FLIP1 = 48.8;
+  var SAND0 = 39.8, FLOOR = -1.75, GRAV = 26.0, HOVER = 0.8, FLIP0 = 45.3, FLIP1 = 48.8;
   var HW = D * Math.tan(15 * Math.PI / 180);              // half the view's height at the centre
   var cR = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 0);
   var cU = new T.Vector3().setFromMatrixColumn(cam0.matrixWorld, 1);
@@ -266,7 +266,7 @@
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
-    grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
+    grel[g] = SAND0 + rnd(0, 0.05);   // the bottom drops out: every grain lets go at once gflag[g] = rnd(0, 0.8);
     if (g >= ND) {
       // the extra grains (the ones that made the knot look solid) land exactly on top of one
       // of the main grains and follow it from then on: sand piling up, so the ground shows
@@ -382,13 +382,15 @@
         else {
           along(threads[gth[g]], gs[g], tmp3, 0);
           var y0 = tmp3[1];
-          if (tau < 0) {
-            // still hanging: where it is on the turning knot, easing out over its own spot
-            var x0 = tmp3[0] * cr + tmp3[2] * sr, z0 = -tmp3[0] * sr + tmp3[2] * cr, k = sm((tau + HOVER) / HOVER);
-            x = lerp(x0, fx, k); y = y0; z = lerp(z0, fz, k);
-          } else {
-            // then it simply drops, straight down, and stays where it lands
-            x = fx; z = fz; y = Math.max(FLOOR, y0 - 0.5 * GRAV * tau * tau);
+          // where it was on the knot when it let go, in the room's frame
+          var r0 = rot - 0.04 * Math.max(0, tau), c0 = Math.cos(r0), s0 = Math.sin(r0);
+          var x0 = tmp3[0] * c0 + tmp3[2] * s0, z0 = -tmp3[0] * s0 + tmp3[2] * c0;
+          if (tau <= 0) { x = x0; y = y0; z = z0; }
+          else {
+            // it falls, gathering speed, in a straight line to its spot on the ground, and stays there
+            y = Math.max(FLOOR, y0 - 0.5 * GRAV * tau * tau);
+            var k = (y0 - y) / Math.max(0.001, y0 - FLOOR);
+            x = lerp(x0, fx, k); z = lerp(z0, fz, k);
           }
         }
       }
@@ -413,7 +415,7 @@
     // first the view widens and tilts down so the whole fall is in shot; once the sand has
     // landed the camera moves in close and low with a wide lens, so the near letters loom and
     // the far ones shrink away; it all eases back as the floor tips up into the mark
-    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 38.8, 40.4) - back, zB = ramp(t, Z0, Z1) - back;
+    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 38.4, 39.8) - back, zB = ramp(t, Z0, Z1) - back;
     aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
     var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
