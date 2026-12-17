@@ -37,6 +37,8 @@
   function sm(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
   function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); }
   function lerp(a, b, k) { return a + (b - a) * k; }
+  function eo(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3); }   // starts at full speed, eases to a stop
+  var ZA = 1.0;
   function ramp(t, a, b) { return sm((t - a) / (b - a)); }
   // dots multiplying: each step doubles the count, nine doublings from a few to all
   function grow(x) { x = x <= 0 ? 0 : x >= 1 ? 1 : x; return (Math.pow(2, 9 * x) - 1) / 511; }
@@ -45,13 +47,13 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 40.0, Z1 = 42.0, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 39.8, Z1 = 41.8, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
-    [31.5, 0.62, 8.5], [40.0, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [42.0, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
+    [31.5, 0.62, 8.5], [39.8, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
+    [41.8, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
     [45.3, LOWEL, 3.6 + TAU - AZH],
     [48.8, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
@@ -440,10 +442,10 @@
     var el = Math.max(0.05, Math.min(1.53, vw[0] + cy)), az = vw[1] + cx;
     // while the big word lies on the floor the camera moves in close with a wide lens, so the
     // near letters loom and the far ones shrink away; it eases back out as the mark forms
-    // first the view widens and tilts down so the whole fall is in shot; once the sand has
-    // landed the camera moves in close and low with a wide lens, so the near letters loom and
+    // no pull-back: the moment the bottom drops out the camera swings and drops, in one move,
+    // down to the ground and in close and low with a wide lens, so the near letters loom and
     // the far ones shrink away; it all eases back as the floor tips up into the mark
-    var back = ramp(t, 45.6, 48.2), zA = ramp(t, 37.0, 39.8) - back, zB = ramp(t, Z0, Z1) - back;
+    var back = ramp(t, 45.6, 48.2), zA = eo((t - Z0) / ZA) - back, zB = ramp(t, Z0, Z1) - back;
     aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
     var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
