@@ -6,10 +6,10 @@
                 and the dots settle into flat concentric rings
      side     — the rings loosen into a tangle; dots multiply at random along each
                 thread until it is solid; the tangle combs into a striped globe
-     quarter  — the globe loosens and re-forms as string art: straight threads
-                crossing to make a curved waist
-   then the threads thin back out to dots, and the dots fly back to where they make
-   the mark, arriving just as the camera does. */
+     quarter  — the globe loosens and re-forms as a knot: all the threads side by side
+                as one flat ribbon
+   then the knot crumbles: the threads thin back out to dots, the dots peel away round
+   the ribbon and drift back to where they make the mark, arriving as the camera does. */
 (function () {
   var box = document.getElementById('scene');
   if (!box) return;
@@ -45,7 +45,7 @@
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 4.6], [14, 1.52, 4.6],       // above
     [19, 0.10, 6.9], [29, 0.10, 6.9],        // side
-    [34, 0.62, 8.5], [45.5, 0.62, 8.5],      // three-quarters
+    [34, 0.62, 8.5], [44, 0.62, 8.5],        // three-quarters
     [51, 0.28, 3.6 + TAU]                    // back to the mark
   ];
   function view(t) {
@@ -58,7 +58,7 @@
 
 
   // ---- third form, chosen per page: data-third="cloth" | "knot" | "hourglass"
-  var THIRD = box.getAttribute('data-third') || 'hourglass';
+  var THIRD = box.getAttribute('data-third') || 'knot';
   // woven cloth: 8 threads run one way and 7 the other, each making two passes with a
   // small U-turn at the edge. Where two cross, one goes over and the other under, and
   // the whole square rolls in a gentle wave.
@@ -128,24 +128,22 @@
     if (t < 29) return [1, 0, 1];
     if (t < 32.5) return [1, 1, 1 - ramp(t, 29, 32.5)];
     if (t < 37) return [2, 1, ramp(t, 32.5, 37)];
-    if (t < 41) return [2, 1, 1];
-    if (t < 44) return [2, 2, 1 - ramp(t, 41, 44)];
-    return [2, 2, 0];
+    return [2, 1, 1];                    // the knot holds until it crumbles into dots
   }
   // how much of each thread is filled in: 0 = only the base dots, 1 = solid thread
   function fill(t) {
     if (t < 17) return 0;
     if (t < 20.5) return grow((t - 17) / 3.5);
-    if (t < 43) return 1;
-    if (t < 46) return grow(1 - (t - 43) / 3);
+    if (t < 41) return 1;
+    if (t < 43.5) return grow(1 - (t - 41) / 2.5);
     return 0;
   }
   // how far the base dots have left the mark for the threads: 0 = making the mark
   function gather(t) {
     if (t < 6) return 0;
     if (t < 10.5) return (t - 6) / 4.5;
-    if (t < 45.5) return 1;
-    if (t < 50) return 1 - (t - 45.5) / 4.5;
+    if (t < 42.5) return 1;
+    if (t < 48.5) return 1 - (t - 42.5) / 6;
     return 0;
   }
 
@@ -194,7 +192,7 @@
   aim(cam0, VIEW[0][1], VIEW[0][2]); cam0.updateProjectionMatrix();
   var ND = 0; threads.forEach(function (th) { ND += th.n; });
   var anam = new Float32Array(ND * 3), drift = new Float32Array(ND * 3), dcol = new Float32Array(ND * 3), lcol = new Float32Array(ND * 3), tcol = new Float32Array(ND * 3);
-  var dth = new Uint8Array(ND), darc = new Float32Array(ND), dlag = new Float32Array(ND), doff = new Float32Array(ND * 3);
+  var dth = new Uint8Array(ND), darc = new Float32Array(ND), dlag = new Float32Array(ND), dsweep = new Float32Array(ND), doff = new Float32Array(ND * 3);
   var v = new T.Vector3(), d = 0;
   threads.forEach(function (th, ti) {
     for (var m = 0; m < th.n; m++, d++) {
@@ -212,6 +210,8 @@
       lcol[d * 3] = c.r; lcol[d * 3 + 1] = c.g; lcol[d * 3 + 2] = c.b;
       tcol[d * 3] = th.col.r; tcol[d * 3 + 1] = th.col.g; tcol[d * 3 + 2] = th.col.b;
       dth[d] = ti; darc[d] = (m + 0.5) / th.n; dlag[d] = rnd(0, 0.45);
+      // leaving the knot, dots peel off in a wave that runs round the ribbon, so it crumbles
+      dsweep[d] = 0.36 * darc[d] + rnd(0, 0.09);
     }
   });
   var dpos = new Float32Array(ND * 3);
@@ -247,11 +247,11 @@
       out[o] += (camR.x * nx + camU.x * ny) * f; out[o + 1] += (camR.y * nx + camU.y * ny) * f; out[o + 2] += (camR.z * nx + camU.z * ny) * f;
     }
   }
-  // the point a fraction s of the way along a thread
+  // the point a fraction s of the way along a thread. Pinned to the thread's own points,
+  // not to distance along it: as a ring stretches into a scribble the distances change
+  // unevenly, and dots placed by distance slide back and forth along the thread.
   function along(th, s, out, o) {
-    var L = th.len[NP - 1], target = s * L, lo = 0, hi = NP - 1;
-    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (th.len[mid] < target) lo = mid; else hi = mid; }
-    var seg = th.len[hi] - th.len[lo], u = seg > 0 ? (target - th.len[lo]) / seg : 0, a = lo * 3, b = hi * 3, p = th.pos;
+    var f = s * (NP - 1), lo = Math.min(NP - 2, Math.floor(f)), u = f - lo, a = lo * 3, b = a + 3, p = th.pos;
     out[o] = lerp(p[a], p[b], u); out[o + 1] = lerp(p[a + 1], p[b + 1], u); out[o + 2] = lerp(p[a + 2], p[b + 2], u);
   }
 
@@ -301,7 +301,7 @@
     if (!solid) {
       var cr = Math.cos(rot), sr = Math.sin(rot), Wd = wander(t);
       for (var dd = 0; dd < ND; dd++) {
-        var o = dd * 3, g = sm((G - dlag[dd]) / 0.55);
+        var o = dd * 3, g = sm((G - (t > 30 ? dsweep[dd] : dlag[dd])) / 0.55);
         var ax = anam[o] + drift[o] * Wd, ay = anam[o + 1] + drift[o + 1] * Wd, az2 = anam[o + 2] + drift[o + 2] * Wd;
         var lx = ax * cr - az2 * sr, lz = ax * sr + az2 * cr;   // the mark is fixed to the camera, not to the turning world
         along(threads[dth[dd]], darc[dd], tmp3, 0);
@@ -320,5 +320,5 @@
   function loop(now) { if (visible && !document.hidden) draw((now - t0) / 1000); requestAnimationFrame(loop); }
   if (still) draw(STILL); else requestAnimationFrame(loop);
   box.classList.add('live');
-  window.__ttScene = { draw: draw, LOOP: LOOP };
+  window.__ttScene = { draw: draw, LOOP: LOOP, dots: dpos };
 })();
