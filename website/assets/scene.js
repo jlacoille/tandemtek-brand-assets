@@ -257,13 +257,15 @@
   for (var w = 0; w < ND; w++) if (!dcirc[w] && ab[w * 2 + 1] > WCUT) word.push(w);
   // the word lands loose: most grains near their letter, a good share blown well wide
   // (a little less spread up-and-down, since the floor is seen at a slant)
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.5 ? 3.8 : 0.36) * k; }
+  // the word lands at twice the mark's size (centred on the word, not the mark), so its letters are big and thick
+  var WBIG = 2, WMID = 0; for (w = 0; w < word.length; w++) WMID += ab[word[w] * 2 + 1] / word.length;
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.3 ? 0.9 : 0.16) * k; }
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
     grel[g] = SAND0 + 1.4 * gs[g] + rnd(0, 1.2); gflag[g] = rnd(0, 0.8);
     var tg = gt[g], lw = (!dcirc[tg] && ab[tg * 2 + 1] > WCUT) ? tg : word[Math.floor(rnd() * word.length)];
-    gland[g * 2] = ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = ab[lw * 2 + 1] + jit(0.7) - ab[tg * 2 + 1];
+    gland[g * 2] = WBIG * ab[lw * 2] + jit(1) - ab[tg * 2]; gland[g * 2 + 1] = WBIG * (ab[lw * 2 + 1] - WMID) + jit(0.7) - ab[tg * 2 + 1];
   }
   var gpos = new Float32Array(NG * 3), gcol = new Float32Array(NG * 3);
   var ggeo = new T.BufferGeometry();
@@ -335,7 +337,8 @@
           var x0 = tmp3[0] * c0 + tmp3[2] * s0, y0 = tmp3[1], z0 = -tmp3[0] * s0 + tmp3[2] * c0;
           var tl = Math.sqrt(Math.max(0.0001, 2 * (y0 - FLOOR) / GRAV));
           if (tau <= 0) { x = x0; y = y0; z = z0; }
-          else if (tau < tl) { var k = tau / tl; x = lerp(x0, fx, k); y = y0 - 0.5 * GRAV * tau * tau; z = lerp(z0, fz, k); }
+          // it drifts out over its spot while barely falling, then drops straight down onto it
+          else if (tau < tl) { var k = Math.min(1, tau / (0.4 * tl)); k = 1 - (1 - k) * (1 - k); x = lerp(x0, fx, k); y = y0 - 0.5 * GRAV * tau * tau; z = lerp(z0, fz, k); }
           else { x = fx; y = FLOOR; z = fz; }
         }
       }
@@ -353,6 +356,9 @@
     cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
     var el = Math.max(0.05, Math.min(1.53, vw[0] + cy)), az = vw[1] + cx;
     aim(camera, el, az); world.updateMatrixWorld();
+    // widen the view while the big word lies on the floor, and close back in as the mark forms
+    var fv = 30 + 14 * (ramp(t, 39.6, 41.6) - ramp(t, 45.6, 48.2));
+    if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
     var W = box.clientWidth, touching = touch.on || touch.fade > 0.01;
     if (touching) {
       camR.setFromMatrixColumn(camera.matrixWorld, 0); camU.setFromMatrixColumn(camera.matrixWorld, 1);
