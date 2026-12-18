@@ -47,20 +47,21 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.072, ZD = 7.0, ZF = 40, ZY = 1.2, Z0 = 37.0, Z1 = 38.2, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.072, ZD = 7.0, ZF = 40, ZY = 1.2, Z0 = 37.0, Z1 = 37.8, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
     [19, 0.10, 6.9], [26.5, 0.10, 6.9],      // side
     [31.5, 0.62, 8.5], [37.0, 0.62, 8.5],      // three-quarters: the knot, then the sand falling
-    [38.2, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
+    [37.8, LOWEL, 3.6 + TAU - AZH],          // down on the ground at the "t", looking straight down the word
     [40.5, LOWEL, 3.6 + TAU - AZH],
     [44.0, 0.28, 3.6 + TAU]                  // and down to the mark's angle as the floor tips up to face it
   ];
+  // the move down to the ground shares the zoom's timing (eo), so it swings and closes in at once
   function view(t) {
     for (var i = 0; i < VIEW.length - 1; i++) {
       var a = VIEW[i], b = VIEW[i + 1];
-      if (t <= b[0]) { var k = ease((t - a[0]) / (b[0] - a[0] || 1)); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
+      if (t <= b[0]) { var u = (t - a[0]) / (b[0] - a[0] || 1), k = a[0] === Z0 ? eo(u) : ease(u); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
     }
     return [VIEW[0][1], VIEW[0][2]];
   }
@@ -445,7 +446,7 @@
     // no pull-back: the moment the bottom drops out the camera swings and drops, in one move,
     // down to the ground and in close and low with a wide lens, so the near letters loom and
     // the far ones shrink away; it all eases back as the floor tips up into the mark
-    var back = ramp(t, 40.8, 43.4), zA = eo((t - Z0) / ZA) - back, zB = ramp(t, Z0, Z1) - back;
+    var back = ramp(t, 40.8, 43.4), zA = eo((t - Z0) / (Z1 - Z0)) - back, zB = zA;
     aim(camera, el, az, D - ZD * zB, -ZY * zA + (ZY + FLOOR) * zB); world.updateMatrixWorld();
     var fv = 30 + FA * zA + (ZF - FA) * zB;
     if (Math.abs(camera.fov - fv) > 1e-6) { camera.fov = fv; camera.updateProjectionMatrix(); }
