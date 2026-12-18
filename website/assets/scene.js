@@ -47,7 +47,7 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.072, ZD = 6.1, ZF = 40, ZY = 1.2, Z0 = 37.0, Z1 = 39.0, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.072, ZD = 7.0, ZF = 40, ZY = 1.2, Z0 = 37.0, Z1 = 39.0, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
@@ -264,7 +264,7 @@
   // the word lands at twice the mark's size (centred on the word, not the mark), so its letters are big and thick
   var WBIG = 2, WMID = 0;   // STR: stretched front-to-back, like a word painted on a road, so it reads from the low camera
   for (w = 0; w < word.length; w++) WMID += ab[word[w] * 2 + 1] / word.length;
-  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.4 ? 1.0 : 0.22) * k; }
+  function jit(k) { return (rnd() + rnd() + rnd() - 1.5) * (rnd() < 0.4 ? 0.5 : 0.22) * k; }   // the wide share pulled in, so the camera can come close
   for (var g = 0; g < NG; g++) {
     if (g < ND) { gth[g] = dth[g]; gs[g] = darc[g]; gt[g] = g; }
     else { var pi2 = g - ND, pt = Math.floor(pi2 / KP); gth[g] = pt; gs[g] = threads[pt].s[pi2 % KP]; gt[g] = Math.floor(rnd() * ND); }
