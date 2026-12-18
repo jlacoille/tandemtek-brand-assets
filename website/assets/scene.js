@@ -47,7 +47,7 @@
   var LOGO_SCALE = 0.6;   // the mark fills the middle 60% of the box, same as the still image
 
   // ---- vantage points [time, elevation, azimuth]; azimuth only ever increases, one turn per loop
-  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.4, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 37.0, Z1 = 39.0, FA = 24;
+  var STR = 1, AZH = Math.PI / 2, LOWEL = 0.072, ZD = 4.5, ZF = 34, ZY = 1.2, Z0 = 37.0, Z1 = 39.0, FA = 24;
   var VIEW = [
     [0, 0.28, 3.6], [3, 0.28, 3.6],          // the mark
     [6.5, 1.52, 6.6], [14, 1.52, 6.6],       // above (same heading as the side view, so tipping down doesn't spin)
