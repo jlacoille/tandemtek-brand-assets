@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds dist/ — only the files the public site needs — and zips it for Cloudflare Pages.
-# Run from website/. Upload dist/ (or tandemtek-site.zip) in Cloudflare: Workers & Pages > Create > Pages > Upload assets.
+# Cloudflare Pages (connected to GitHub) runs it: build command `bash website/make-dist.sh`, output directory `website/dist`.
+# By hand: run it, then upload dist/ (or tandemtek-site.zip) to the project in Cloudflare.
 set -e
 cd "$(dirname "$0")"
 rm -rf dist tandemtek-site.zip
@@ -14,5 +15,6 @@ cat > dist/_headers <<'H'
 /
   Cache-Control: no-cache
 H
-(cd dist && zip -qr ../tandemtek-site.zip .)
-echo "dist/ ready: $(du -sh dist | cut -f1); zip: $(du -h tandemtek-site.zip | cut -f1)"
+# the zip is only for uploading by hand; Cloudflare's own build (connected to GitHub) uses dist/ directly
+if command -v zip >/dev/null; then (cd dist && zip -qr ../tandemtek-site.zip .); fi
+echo "dist/ ready: $(du -sh dist | cut -f1)"
