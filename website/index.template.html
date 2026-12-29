@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TandemTek Industries — solutions that make a difference on day one</title>
+<meta name="claude:search" content="A one-page company website for a small consulting and software shop in Connecticut. Beside the headline, a fine-line 3D drawing goes from chaos to order: scattered dots settle into circles, tangled threads comb into a striped globe, and a tangle winds into a spiral. Below are priced consulting offers, two products on a dark band, anonymised client work, how the shop works and contact details.">
+<meta name="description" content="TandemTek Industries is a small software shop in Guilford, Connecticut. We build working tools for medium-sized businesses and run products of our own.">
+<link rel="icon" type="image/png" href="data:image/png;base64,{{FAVICON}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;300;400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --tt-ink:#231F20; --tt-signal:#1B9BD1; --tt-steel:#8A8B8D; --tt-paper:#F4F4F3;
+  --tt-n150:#ECE6E7; --tt-n200:#DBD6D7; --tt-n300:#C1BCBD; --tt-n400:#A29D9E;
+  --tt-n500:#878283; --tt-n600:#676263; --tt-n700:#4B4647; --tt-n800:#312C2E; --tt-n900:#1A1617;
+  --tt-page:#F4F4F3; --tt-surface:#FFFFFF; --tt-text:#231F20; --tt-text-2:#4B4647;
+  --tt-text-muted:#878283; --tt-rule:#DBD6D7; --tt-hair:rgba(35,31,32,.12); --tt-wash:#ECE6E7;
+  --tt-link:#025E82;
+  --tt-good:#2F9F3D; --tt-warning:#DEB10A; --tt-steel-dot:#A29D9E;
+  --tt-sans:'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tt-mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --tt-radius:10px; --tt-radius-pill:999px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--tt-page);color:var(--tt-text);font-family:var(--tt-sans);font-weight:300;font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--tt-link)}
+a:focus-visible,button:focus-visible{outline:3px solid rgba(27,155,209,.45);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.eyebrow{font-family:var(--tt-mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tt-text-2);margin:0 0 16px}
+h1,h2,h3{font-weight:300;margin:0;color:var(--tt-text)}
+h1{font-weight:200;font-size:clamp(40px,5.2vw,60px);line-height:1.08;letter-spacing:-.01em;margin-bottom:24px;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,40px);line-height:1.2;margin-bottom:12px}
+h3{font-size:24px;line-height:1.3;margin-bottom:8px}
+p{margin:0 0 16px;max-width:60ch}
+.lede{font-size:21px;color:var(--tt-text-2)}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:rgba(244,244,243,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--tt-hair)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
+.top img{height:40px;width:auto;display:block}
+.top nav{display:flex;align-items:center;gap:32px}
+.top nav a{font-family:var(--tt-mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--tt-text);text-decoration:none;padding:12px 0}
+.top nav a:hover{color:var(--tt-link)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 24px;border-radius:var(--tt-radius-pill);font-family:var(--tt-sans);font-weight:400;font-size:16px;text-decoration:none;transition:background-color 150ms ease-out}
+.btn-primary{background:var(--tt-signal);color:#FFFFFF}
+.btn-primary:hover{background:#079ED8}
+.btn-secondary{border:1px solid var(--tt-n200);color:var(--tt-text);background:transparent}
+.btn-secondary:hover{background:var(--tt-wash)}
+.top nav .btn{font-family:var(--tt-sans);text-transform:none;letter-spacing:0;font-size:15px;padding:0 20px;color:var(--tt-text)}
+
+/* hero */
+.hero{padding:96px 0 96px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+.hero .mark{position:relative;width:100%;max-width:560px;aspect-ratio:1;justify-self:end}
+.hero .mark img{position:absolute;inset:20%;width:60%;height:auto;display:block;transition:opacity 300ms ease-out}
+.hero .mark canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity 700ms ease-out;touch-action:pan-y}
+.hero .mark.live canvas{opacity:1}
+.hero .mark.live img{opacity:0}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+
+/* sections */
+section{padding:96px 0;border-top:1px solid var(--tt-rule)}
+.section-head{margin-bottom:48px}
+.section-head p{color:var(--tt-text-2)}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--tt-surface);border:1px solid var(--tt-hair);border-radius:var(--tt-radius);padding:32px;display:flex;flex-direction:column}
+.card p{color:var(--tt-text-2);font-size:17px}
+.card .meta{margin-top:auto;padding-top:24px;border-top:1px solid var(--tt-n150);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.card .kind{font-family:var(--tt-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tt-n600);margin-bottom:16px}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--tt-mono);font-size:13px;color:var(--tt-text-2)}
+.status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.status.live{--dot:var(--tt-good)}
+.status.building{--dot:var(--tt-warning)}
+.status.done{--dot:var(--tt-ink)}
+.facts{list-style:none;padding:0;margin:8px 0 0}
+.facts li{font-size:16px;color:var(--tt-text-2);padding:8px 0 8px 20px;position:relative;border-top:1px solid var(--tt-n150)}
+.facts li::before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--tt-n400)}
+.tlink{font-family:var(--tt-sans);font-weight:400;font-size:16px;color:var(--tt-link);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.tlink:hover{text-decoration:underline}
+
+.offer .price{font-family:var(--tt-mono);font-weight:500;font-size:16px;color:var(--tt-text)}
+.offer .when{font-family:var(--tt-mono);font-size:13px;color:var(--tt-text-2)}
+.note{margin-top:32px;font-size:17px;color:var(--tt-text-2)}
+/* ink band */
+.band{background:var(--tt-ink);border-top:0}
+.band h2,.band h3{color:var(--tt-paper)}
+.band .eyebrow{color:var(--tt-n400)}
+.band .section-head p{color:var(--tt-n300)}
+.band .card{background:var(--tt-n800);border-color:rgba(244,244,243,.14)}
+.band .card p{color:var(--tt-n300)}
+.band .card .kind{color:var(--tt-n400)}
+.band .card .meta{border-top-color:var(--tt-n700)}
+.band .facts li{color:var(--tt-n300);border-top-color:var(--tt-n700)}
+.band .facts li::before{background:var(--tt-n500)}
+.band .status{color:var(--tt-n300)}
+.band .tlink{color:#18BCFE}
+.band + section{border-top:0}
+/* steps */
+.step{padding-top:8px}
+.steps{position:relative}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:32px;border-top:1px solid var(--tt-rule)}
+.step{position:relative}
+.step .num{background:var(--tt-page);width:48px;height:48px;border-radius:50%;border:1px solid var(--tt-ink);display:flex;align-items:center;justify-content:center;font-family:var(--tt-mono);font-size:15px;margin-bottom:24px}
+.step p{font-size:17px;color:var(--tt-text-2)}
+
+/* contact */
+.contact{background:var(--tt-ink);color:var(--tt-paper);border-top:0}
+.contact h2,.contact h3{color:var(--tt-paper)}
+.contact .eyebrow{color:var(--tt-n400)}
+.contact p{color:var(--tt-n300)}
+.contact a.mail{color:#18BCFE;font-weight:300;font-size:18px;text-decoration:none;border-bottom:1px solid var(--tt-n700)}
+.contact a.mail:hover{border-color:#18BCFE}
+.contact .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:start}
+
+symbol .b,symbol .f,symbol .g{stroke:none}
+/* icons: hairline glyph inside the mark's circle, one Signal Blue dot each */
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+symbol .b{fill:var(--tt-signal)}
+symbol .f{fill:currentColor}
+symbol .g{fill:var(--tt-good)}
+.ic-r{border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
+.card-top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.card-top .kind{margin:0!important}
+.ic-card{width:48px;height:48px;color:var(--tt-ink)}
+.band .ic-card{color:var(--tt-paper)}
+.step .num .ic{width:46px;height:46px}
+.step .stepno{font-family:var(--tt-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tt-n600);margin:0 0 8px}
+/* contact */
+.reach{list-style:none;padding:0;margin:40px 0 0}
+.reach li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--tt-n700);color:var(--tt-n300);font-size:16px}
+.reach .ic{width:32px;height:32px;color:var(--tt-n300)}
+.cform{background:var(--tt-n800);border:1px solid rgba(244,244,243,.14);border-radius:var(--tt-radius);padding:32px}
+.cform .row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{margin-bottom:20px}
+.field label{display:block;font-family:var(--tt-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tt-n300);margin-bottom:8px}
+.field .opt{color:var(--tt-n500);text-transform:none;letter-spacing:0}
+.field input,.field select,.field textarea{width:100%;min-height:44px;background:var(--tt-ink);color:var(--tt-paper);border:1px solid var(--tt-n600);border-radius:8px;padding:8px 12px;font:inherit;font-size:16px;line-height:1.5}
+.field textarea{resize:vertical;min-height:132px}
+.field select{appearance:none;padding-right:40px;cursor:pointer}
+.selwrap{position:relative}
+.selwrap .ic{position:absolute;right:8px;top:50%;width:24px;height:24px;transform:translateY(-50%);color:var(--tt-n300);pointer-events:none}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #18BCFE;outline-offset:1px;border-color:transparent}
+.field [aria-invalid="true"]{border-color:#EF4D45}
+.err{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;font-size:15px;color:var(--tt-paper)!important}
+.err .ic{width:20px;height:20px;color:#EF4D45;margin-top:2px}
+.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:8px}
+.btn-send{display:inline-flex;align-items:center;gap:10px;cursor:pointer;border:0}
+.fine{font-size:14px;margin:0;flex:1;min-width:200px}
+.done{display:flex;gap:12px;margin-top:24px;padding-top:24px;border-top:1px solid var(--tt-n700)}
+.done[hidden],.err[hidden]{display:none}
+.done .ic{color:var(--tt-n300);width:32px;height:32px}
+.done-h{color:var(--tt-paper)!important;margin:0 0 8px}
+.done p{font-size:16px;margin:0}
+.addr{font-family:var(--tt-mono);font-size:15px;color:var(--tt-paper)}
+@media (max-width:860px){.cform .row2{grid-template-columns:1fr;gap:0}.cform{padding:24px}}
+
+footer{background:var(--tt-ink);color:var(--tt-n400);border-top:1px solid var(--tt-n700)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:32px;padding-bottom:32px;flex-wrap:wrap}
+footer img{height:56px;width:auto;display:block}
+footer small{font-family:var(--tt-mono);font-size:12px;letter-spacing:.04em}
+
+@media (max-width:900px){
+  .hero .wrap,.contact .wrap{grid-template-columns:1fr}
+  .hero .mark{justify-self:center;max-width:340px;margin-top:8px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .steps::before{display:none}
+  .top nav a:not(.btn){display:none}
+  section,.hero{padding:64px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <!-- TandemTek mini icons. 36-unit window (6..42) of a 48 grid; the ring is drawn by the container (the mark's circle).
+       Hairline 1px, square-cut ends, circles and straight lines only, one Signal Blue dot each (the "tek"). -->
+  <symbol id="i-review" viewBox="6 6 36 36"><circle cx="22" cy="22" r="7" vector-effect="non-scaling-stroke"/><path d="M27 27L33 33" vector-effect="non-scaling-stroke"/><circle cx="22" cy="22" r="1.75" class="b"/></symbol>
+  <symbol id="i-records" viewBox="6 6 36 36"><circle cx="15" cy="24" r="4" vector-effect="non-scaling-stroke"/><circle cx="33" cy="24" r="4" vector-effect="non-scaling-stroke"/><path d="M19 24h10" vector-effect="non-scaling-stroke"/><circle cx="24" cy="24" r="1.75" class="b"/></symbol>
+  <symbol id="i-week" viewBox="6 6 36 36"><circle cx="24" cy="15" r="1.75" class="b"/><circle cx="31.04" cy="18.39" r="1.1" class="f"/><circle cx="32.77" cy="26" r="1.1" class="f"/><circle cx="27.9" cy="32.11" r="1.1" class="f"/><circle cx="20.1" cy="32.11" r="1.1" class="f"/><circle cx="15.23" cy="26" r="1.1" class="f"/><circle cx="16.96" cy="18.39" r="1.1" class="f"/></symbol>
+  <symbol id="i-auto" viewBox="6 6 36 36"><path d="M28.5 16.21A9 9 0 1 1 19.5 16.21" vector-effect="non-scaling-stroke"/><circle cx="24" cy="15" r="1.75" class="b"/></symbol>
+  <symbol id="i-letter" viewBox="6 6 36 36"><rect x="13" y="16" width="22" height="16" rx="1.5" vector-effect="non-scaling-stroke"/><path d="M13 17Q24 28 35 17" vector-effect="non-scaling-stroke"/><circle cx="24" cy="22.5" r="1.75" class="b"/></symbol>
+  <symbol id="i-web" viewBox="6 6 36 36"><rect x="12" y="14" width="24" height="20" rx="1.5" vector-effect="non-scaling-stroke"/><path d="M12 19h24M16 24h16M16 28h10" vector-effect="non-scaling-stroke"/><circle cx="15.5" cy="16.5" r="1" class="b"/><circle cx="18.5" cy="16.5" r="1" class="f"/></symbol>
+  <symbol id="i-shield" viewBox="6 6 36 36"><rect x="14" y="12" width="17" height="23" rx="1.5" vector-effect="non-scaling-stroke"/><path d="M18 18h9M18 22.5h9M18 27h4" vector-effect="non-scaling-stroke"/><circle cx="31" cy="32" r="5" vector-effect="non-scaling-stroke"/><circle cx="31" cy="32" r="1.75" class="b"/></symbol>
+  <symbol id="i-tag" viewBox="6 6 36 36"><circle cx="24" cy="28" r="7" vector-effect="non-scaling-stroke"/><path d="M24 12v9" vector-effect="non-scaling-stroke"/><circle cx="24" cy="25" r="1.5" class="b"/></symbol>
+  <symbol id="i-charity" viewBox="6 6 36 36"><circle cx="20" cy="24" r="6" vector-effect="non-scaling-stroke"/><circle cx="28" cy="24" r="6" vector-effect="non-scaling-stroke"/><circle cx="24" cy="24" r="1.5" class="b"/></symbol>
+  <symbol id="i-scope" viewBox="6 6 36 36"><rect x="15" y="12" width="18" height="24" rx="1.5" vector-effect="non-scaling-stroke"/><path d="M19 19h10M19 24h10M19 29h5" vector-effect="non-scaling-stroke"/><circle cx="27" cy="29" r="1.5" class="b"/></symbol>
+  <symbol id="i-build" viewBox="6 6 36 36"><circle cx="19.5" cy="29" r="4.5" vector-effect="non-scaling-stroke"/><circle cx="28.5" cy="29" r="4.5" vector-effect="non-scaling-stroke"/><circle cx="24" cy="21.2" r="4.5" vector-effect="non-scaling-stroke"/><circle cx="24" cy="21.2" r="1.5" class="b"/></symbol>
+  <symbol id="i-ring" viewBox="6 6 36 36"><circle cx="24" cy="24" r="9" vector-effect="non-scaling-stroke"/><circle cx="24" cy="24" r="4" vector-effect="non-scaling-stroke"/><path d="M24 15v5M24 28v5M15 24h5M28 24h5" vector-effect="non-scaling-stroke"/><circle cx="24" cy="24" r="1.5" class="b"/></symbol>
+  <symbol id="i-pin" viewBox="6 6 36 36"><circle cx="24" cy="20" r="6" vector-effect="non-scaling-stroke"/><path d="M24 26v9M20 35h8" vector-effect="non-scaling-stroke"/><circle cx="24" cy="20" r="1.75" class="b"/></symbol>
+  <symbol id="i-globe" viewBox="6 6 36 36"><circle cx="24" cy="24" r="9" vector-effect="non-scaling-stroke"/><ellipse cx="24" cy="24" rx="4" ry="9" vector-effect="non-scaling-stroke"/><path d="M15 24h18" vector-effect="non-scaling-stroke"/><circle cx="28" cy="24" r="1.75" class="b"/></symbol>
+  <symbol id="i-chat" viewBox="6 6 36 36"><circle cx="24" cy="24" r="9" vector-effect="non-scaling-stroke"/><circle cx="20" cy="24" r="1.1" class="f"/><circle cx="24" cy="24" r="1.5" class="b"/><circle cx="28" cy="24" r="1.1" class="f"/></symbol>
+  <symbol id="i-check" viewBox="6 6 36 36"><circle cx="24" cy="24" r="7" vector-effect="non-scaling-stroke"/><circle cx="24" cy="24" r="3" class="g"/></symbol>
+  <symbol id="i-alert" viewBox="6 6 36 36"><path d="M24 15v11" vector-effect="non-scaling-stroke"/><circle cx="24" cy="31" r="1.75" class="f"/></symbol>
+  <symbol id="i-list" viewBox="6 6 36 36"><path d="M17 19h14M17 24h14M17 29h14" vector-effect="non-scaling-stroke"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#top" aria-label="TandemTek Industries, home"><img src="assets/tandemtek-wordmark-ink.png" alt="TandemTek Industries"></a>
+    <nav aria-label="Main">
+      <a href="#consulting">Consulting</a>
+      <a href="#products">Products</a>
+      <a href="#work">Client work</a>
+      <a href="#how">How we work</a>
+      <a class="btn btn-secondary" href="#contact">Get in touch</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero" id="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Consulting &amp; software · Guilford, Connecticut</p>
+      <h1>Solutions that make a difference on day one.</h1>
+      <p class="lede">We help small and mid-sized businesses fix how their work actually runs — then build the tools to keep it that way. We run products of our own, so we know what it takes to keep something working after launch day.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#contact">Start a conversation</a>
+        <a class="btn btn-secondary" href="#work">See what we've built</a>
+      </div>
+    </div>
+    <div class="mark" id="scene" role="img" aria-label="Illustration: the TandemTek mark, made of dots that only line up from one angle. As the view turns, it falls apart into scattered dots that settle into rings, loosen into a scribble and fill in into threads, comb into a striped globe, then tie themselves into a ribbon knot, which crumbles back into dots that return to the mark."><img src="assets/tandemtek-mark-light-1024.png" alt=""></div>
+  </div>
+</div>
+
+<section id="consulting">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Business consulting</p>
+      <h2>Fix how the work runs, before you buy software for it.</h2>
+      <p>For small and mid-sized companies, churches and nonprofits — places where one person is holding too much together and the systems were built for a smaller version of the organisation.</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card offer">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-review"/></svg><p class="kind">Start here</p></div>
+        <h3>Operations review</h3>
+        <p>Two weeks inside how your work actually moves, then a written answer: what is breaking, what it is costing you, and the three things to fix first.</p>
+        <div class="meta"><span class="price">$2,500</span><span class="when">Two weeks · fixed price</span></div>
+      </article>
+      <article class="card offer">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-records"/></svg><p class="kind">Customer records</p></div>
+        <h3>CRM move or clean-up</h3>
+        <p>Getting your customer records out of the old system and into the new one without losing the history — and without the mess coming back six months later.</p>
+        <div class="meta"><span class="price">from $6,000</span><span class="when">Four to eight weeks · fixed scope</span></div>
+      </article>
+      <article class="card offer">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-week"/></svg><p class="kind">Ongoing</p></div>
+        <h3>Operations help, one day a week</h3>
+        <p>A senior operations person on your team without the salary. Pipeline and forecasting, processes that hold, and the weekly habits that stop things slipping.</p>
+        <div class="meta"><span class="price">$4,500 / month</span><span class="when">Three months minimum</span></div>
+      </article>
+      <article class="card offer">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-auto"/></svg><p class="kind">Automation</p></div>
+        <h3>A back office that runs itself</h3>
+        <p>The reporting nobody has time to do: a daily brief before you open your laptop, a weekly read on what is slipping, and checks that your records are still true. Built on what you already use.</p>
+        <div class="meta"><span class="price">from $8,000</span><span class="when">Three to six weeks</span></div>
+      </article>
+    </div>
+    <p class="note">Every engagement starts with a free half-hour conversation. You get a written scope and price before anything starts, and you own everything at the end — the systems, the documentation, the accounts.</p>
+  </div>
+</section>
+
+<section id="products" class="band">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Our products</p>
+      <h2>Things we build and run ourselves.</h2>
+      <p>We pay for the servers, answer the support email and fix it when it breaks. That's the standard we hold client work to.</p>
+    </div>
+    <div class="grid grid-2">
+      <article class="card">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-letter"/></svg><p class="kind">Product · Mail</p></div>
+        <h3>GoLetter</h3>
+        <p>Write one letter, give GoLetter your list of names and addresses, and it fills in each copy, prints it and mails it. No printer, no envelopes, no trip to the post office.</p>
+        <ul class="facts">
+          <li>$1.49 a letter, printed and mailed</li>
+          <li>Free if you'd rather print them yourself</li>
+          <li>Pay per letter — no subscription</li>
+        </ul>
+        <div class="meta">
+          <span class="status live">Live</span>
+          <a class="tlink" href="https://goletter.app">Visit goletter.app →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-web"/></svg><p class="kind">Service · Websites</p></div>
+        <h3>Website Factory</h3>
+        <p>For shoreline trades and home-service businesses that don't have a website yet. We build you a draft site before you've spent a cent, so you can see exactly what you'd get.</p>
+        <ul class="facts">
+          <li>Draft site built first, shown to you, no obligation</li>
+          <li>Live at your own address within a week if you want it</li>
+          <li>Missed-call text-back — a text goes to every caller you couldn't answer (in testing)</li>
+        </ul>
+        <div class="meta">
+          <span class="status building">Taking first customers soon</span>
+          <a class="tlink" href="#contact">Ask about a draft →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Client work</p>
+      <h2>What we've built for others.</h2>
+      <p>We don't put client names on our website. Ask us and, with their permission, we'll put you in touch.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-shield"/></svg><p class="kind">Manufacturing · Compliance</p></div>
+        <h3>Export compliance portal</h3>
+        <p>A portal that brings a manufacturer's export compliance work into one place — built for data controlled by export law, so it runs in its own separate, locked-down environment.</p>
+        <div class="meta"><span class="status building">In progress</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-tag"/></svg><p class="kind">Retail · Pricing</p></div>
+        <h3>Consignment pricing tool</h3>
+        <p>Prices each item that comes through the door against the shop's own pricing guide, then builds the upload file for their store software.</p>
+        <div class="meta"><span class="status done">Built</span></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><svg class="ic ic-r ic-card" aria-hidden="true"><use href="#i-charity"/></svg><p class="kind">Nonprofit · Setup</p></div>
+        <h3>US charity setup</h3>
+        <p>Setting up a US charity for an overseas nonprofit so American donors can give and get a tax deduction — the paperwork, the structure and the plan to be ready by a fixed date.</p>
+        <div class="meta"><span class="status building">In progress</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">How we work</p>
+      <h2>Same people, start to finish.</h2>
+      <p>The people you scope the work with are the people who deliver it. Nothing gets handed to a team you've never met.</p>
+    </div>
+    <div class="grid grid-3 steps">
+      <div class="step">
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-scope"/></svg></div><p class="stepno">Step 01</p>
+        <h3>Scope it plainly</h3>
+        <p>We write down what it will do, what it won't, what it costs to build and what it costs to keep running — in words you can repeat to your boss.</p>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg></div><p class="stepno">Step 02</p>
+        <h3>Build the real thing</h3>
+        <p>You see working software early, on your own data, rather than slides about software. Changes are cheap while it's being built, so we show you often.</p>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-ring"/></svg></div><p class="stepno">Step 03</p>
+        <h3>Plan for the bad day</h3>
+        <p>Before anything goes live we agree what happens when it breaks: who notices, who fixes it and how fast. Then we hand it over with the notes to prove it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="contact-intro">
+      <p class="eyebrow">Get in touch</p>
+      <h2>Got a job that software should be doing?</h2>
+      <p>Tell us what's eating your team's time. We'll tell you straight whether we can fix it, roughly what it costs, and whether it's worth doing at all.</p>
+      <ul class="reach">
+        <li><svg class="ic ic-r" aria-hidden="true"><use href="#i-letter"/></svg><a class="mail" href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+        <li><svg class="ic ic-r" aria-hidden="true"><use href="#i-pin"/></svg><span>Based in Guilford, Connecticut</span></li>
+        <li><svg class="ic ic-r" aria-hidden="true"><use href="#i-globe"/></svg><span>Clients in the US and the UK</span></li>
+        <li><svg class="ic ic-r" aria-hidden="true"><use href="#i-chat"/></svg><span>First conversation is free — half an hour, no pitch</span></li>
+      </ul>
+    </div>
+    <form class="cform" id="cform" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+          <p class="err" id="e-name" hidden><svg class="ic ic-r" aria-hidden="true"><use href="#i-alert"/></svg><span>Tell us what to call you.</span></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+          <p class="err" id="e-email" hidden><svg class="ic ic-r" aria-hidden="true"><use href="#i-alert"/></svg><span>Enter an email we can reply to.</span></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-company">Company <span class="opt">optional</span></label>
+        <input id="f-company" name="company" type="text" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label for="f-topic">What's it about</label>
+        <div class="selwrap"><select id="f-topic" name="topic">
+          <option>Not sure yet</option>
+          <option>Operations review</option>
+          <option>CRM move or clean-up</option>
+          <option>Operations help, one day a week</option>
+          <option>Automation</option>
+          <option>GoLetter</option>
+          <option>Website Factory</option>
+        </select><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></div>
+      </div>
+      <div class="field">
+        <label for="f-msg">What's eating your team's time?</label>
+        <textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea>
+        <p class="err" id="e-msg" hidden><svg class="ic ic-r" aria-hidden="true"><use href="#i-alert"/></svg><span>A sentence or two is plenty — what's the job?</span></p>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary btn-send">Send message</button>
+        <p class="fine">Opens your own email app with this filled in. Nothing is sent until you press send there.</p>
+      </div>
+      <div class="done" id="cdone" hidden role="status">
+        <svg class="ic ic-r" aria-hidden="true"><use href="#i-check"/></svg>
+        <div><p class="done-h">Your email app should have opened with the message ready.</p>
+        <p>Press send there and it reaches us. If nothing opened, write to <span class="addr">{{EMAIL}}</span> directly.</p></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/tandemtek-wordmark-reversed.png" alt="TandemTek Industries">
+    <small>© 2026 Tandem Industries LLC · Guilford, Connecticut</small>
+  </div>
+</footer>
+
+<script>
+// a refresh starts at the top, not wherever the visitor had scrolled to; a link to a
+// section (#contact etc.) still goes to that section
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+if(!location.hash) window.scrollTo(0,0);
+</script>
+<script src="assets/three.min.js"></script>
+<script src="assets/scene.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('cform'); if(!f) return; var E=f.elements;
+  var to='{{EMAIL}}', done=document.getElementById('cdone');
+  function chk(el,id,ok){var e=document.getElementById(id); el.setAttribute('aria-invalid',ok?'false':'true'); e.hidden=ok; return ok;}
+  function v(){var n=E.name, em=E.email, m=E.message, ok=true, first=null;
+    [[n,'e-name',n.value.trim().length>0],[em,'e-email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())],[m,'e-msg',m.value.trim().length>0]]
+    .forEach(function(x){if(!chk(x[0],x[1],x[2])){ok=false; if(!first) first=x[0];}}); if(first) first.focus(); return ok;}
+  ['name','email','message'].forEach(function(k){E[k].addEventListener('input',function(){if(E[k].getAttribute('aria-invalid')==='true') v();});});
+  f.addEventListener('submit',function(ev){ev.preventDefault(); if(!v()) return;
+    var c=E.company.value.trim(), t=E.topic.value;
+    var subj='Website enquiry: '+t+(c?' ('+c+')':'');
+    var body=E.message.value.trim()+'\n\n—\n'+E.name.value.trim()+(c?'\n'+c:'')+'\n'+E.email.value.trim();
+    window.location.href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    done.hidden=false;});
+})();
+</script>
+</body>
+</html>
